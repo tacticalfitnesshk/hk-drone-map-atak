@@ -1,0 +1,2086 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+<Document id="root_doc">
+<Schema name="22__helipads" id="22__helipads">
+	<SimpleField name="id" type="string"></SimpleField>
+	<SimpleField name="timestamp" type="string"></SimpleField>
+	<SimpleField name="begin" type="string"></SimpleField>
+	<SimpleField name="end" type="string"></SimpleField>
+	<SimpleField name="altitudeMode" type="string"></SimpleField>
+	<SimpleField name="tessellate" type="int"></SimpleField>
+	<SimpleField name="extrude" type="int"></SimpleField>
+	<SimpleField name="visibility" type="int"></SimpleField>
+	<SimpleField name="drawOrder" type="int"></SimpleField>
+	<SimpleField name="icon" type="string"></SimpleField>
+	<SimpleField name="type" type="string"></SimpleField>
+	<SimpleField name="latitude_deg" type="float"></SimpleField>
+	<SimpleField name="longitude_deg" type="float"></SimpleField>
+	<SimpleField name="elevation_ft" type="int"></SimpleField>
+	<SimpleField name="local_code" type="string"></SimpleField>
+</Schema>
+<Folder><name>22__helipads</name>
+  <Placemark id="22__helipads.1">
+	<name>Black Point Power Station Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.1</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.41326</SimpleData>
+		<SimpleData name="longitude_deg">113.908782</SimpleData>
+		<SimpleData name="local_code">CP16</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.908782,22.41326</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.2">
+	<name>Black Point Radar Station Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.2</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.406562</SimpleData>
+		<SimpleData name="longitude_deg">113.906441</SimpleData>
+		<SimpleData name="elevation_ft">404</SimpleData>
+		<SimpleData name="local_code">CP02</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.906441,22.406562</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.3">
+	<name>Cape Collinson Prison Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.3</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.24935</SimpleData>
+		<SimpleData name="longitude_deg">114.25364</SimpleData>
+		<SimpleData name="elevation_ft">112</SimpleData>
+		<SimpleData name="local_code">HK18</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.25364,22.24935</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.4">
+	<name>Castle Peak Boys Home Emergency Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.4</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.38664</SimpleData>
+		<SimpleData name="longitude_deg">113.96293</SimpleData>
+		<SimpleData name="local_code">TL02</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.96293,22.38664</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.5">
+	<name>Castle Peak Power Station Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.5</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.378441</SimpleData>
+		<SimpleData name="longitude_deg">113.917262</SimpleData>
+		<SimpleData name="elevation_ft">3</SimpleData>
+		<SimpleData name="local_code">CP08</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.917262,22.378441</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.6">
+	<name>Castle Peak Transmitters Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.6</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.38947</SimpleData>
+		<SimpleData name="longitude_deg">113.95305</SimpleData>
+		<SimpleData name="elevation_ft">1759</SimpleData>
+		<SimpleData name="local_code">CP03</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.95305,22.38947</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.7">
+	<name>Chek Keng Hau Emergency Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.7</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.42465</SimpleData>
+		<SimpleData name="longitude_deg">114.35462</SimpleData>
+		<SimpleData name="elevation_ft">13</SimpleData>
+		<SimpleData name="local_code">SP21</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.35462,22.42465</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.8">
+	<name>Cheung Chau Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.8</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.207961</SimpleData>
+		<SimpleData name="longitude_deg">114.033558</SimpleData>
+		<SimpleData name="elevation_ft">3</SimpleData>
+		<SimpleData name="local_code">CC04</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.033558,22.207961</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.9">
+	<name>Cheung Chau Stadium Emergency Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.9</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.20631</SimpleData>
+		<SimpleData name="longitude_deg">114.03315</SimpleData>
+		<SimpleData name="elevation_ft">75</SimpleData>
+		<SimpleData name="local_code">CC06</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.03315,22.20631</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.10">
+	<name>Cheung Lek Mei Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.10</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.41249</SimpleData>
+		<SimpleData name="longitude_deg">114.1865</SimpleData>
+		<SimpleData name="elevation_ft">1066</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.1865,22.41249</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.11">
+	<name>Chi Ma Wan Prison Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.11</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.23393</SimpleData>
+		<SimpleData name="longitude_deg">114.0011</SimpleData>
+		<SimpleData name="elevation_ft">243</SimpleData>
+		<SimpleData name="local_code">LT14</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.0011,22.23393</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.12">
+	<name>Clear Water Bay and Country Club Emergency Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.12</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.26986</SimpleData>
+		<SimpleData name="longitude_deg">114.30402</SimpleData>
+		<SimpleData name="elevation_ft">3</SimpleData>
+		<SimpleData name="local_code">HK25</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.30402,22.26986</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.13">
+	<name>CLP Tsing Yi Base Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.13</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.32783</SimpleData>
+		<SimpleData name="longitude_deg">114.09899</SimpleData>
+		<SimpleData name="elevation_ft">3</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.09899,22.32783</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.14">
+	<name>Crest Hill Observation Post Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.14</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.522875</SimpleData>
+		<SimpleData name="longitude_deg">114.107162</SimpleData>
+		<SimpleData name="elevation_ft">568</SimpleData>
+		<SimpleData name="local_code">P03</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.107162,22.522875</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.15">
+	<name>Customs and Excise Training School Emergency Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.15</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.36229</SimpleData>
+		<SimpleData name="longitude_deg">114.02025</SimpleData>
+		<SimpleData name="elevation_ft">10</SimpleData>
+		<SimpleData name="local_code">TL14</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.02025,22.36229</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.16">
+	<name>Deep Bay Link Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.16</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.449334</SimpleData>
+		<SimpleData name="longitude_deg">113.976299</SimpleData>
+		<SimpleData name="elevation_ft">161</SimpleData>
+		<SimpleData name="local_code">CP17</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.976299,22.449334</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.17">
+	<name>Discovery Bay Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.17</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.29215</SimpleData>
+		<SimpleData name="longitude_deg">114.02367</SimpleData>
+		<SimpleData name="elevation_ft">13</SimpleData>
+		<SimpleData name="local_code">LT17</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.02367,22.29215</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.18">
+	<name>East Lantau Radar Station Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.18</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.33782</SimpleData>
+		<SimpleData name="longitude_deg">114.04841</SimpleData>
+		<SimpleData name="elevation_ft">620</SimpleData>
+		<SimpleData name="local_code">LT20</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.04841,22.33782</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.19">
+	<name>Edinburgh Tower Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.19</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.2809</SimpleData>
+		<SimpleData name="longitude_deg">114.15773</SimpleData>
+		<SimpleData name="elevation_ft">530</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.15773,22.2809</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.20">
+	<name>Fan Shui Au Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.20</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.52135</SimpleData>
+		<SimpleData name="longitude_deg">114.24493</SimpleData>
+		<SimpleData name="elevation_ft">623</SimpleData>
+		<SimpleData name="local_code">EB06</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.24493,22.52135</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.21">
+	<name>Fanling Lodge (Lawn) Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.21</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.4987</SimpleData>
+		<SimpleData name="longitude_deg">114.11655</SimpleData>
+		<SimpleData name="elevation_ft">56</SimpleData>
+		<SimpleData name="local_code">WB16</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.11655,22.4987</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.22">
+	<name>Fire and Ambulance Services Academy Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.22</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.30686</SimpleData>
+		<SimpleData name="longitude_deg">114.27394</SimpleData>
+		<SimpleData name="elevation_ft">256</SimpleData>
+		<SimpleData name="local_code">WB05</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.27394,22.30686</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.23">
+	<name>Gloucester Tower Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.23</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.28157</SimpleData>
+		<SimpleData name="longitude_deg">114.15783</SimpleData>
+		<SimpleData name="elevation_ft">530</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.15783,22.28157</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.24">
+	<name>Government Flying Service Kai Tak Division Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.24</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.30336</SimpleData>
+		<SimpleData name="longitude_deg">114.21576</SimpleData>
+		<SimpleData name="elevation_ft">3</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.21576,22.30336</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.25">
+	<name>Ham Tin Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.25</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.411561</SimpleData>
+		<SimpleData name="longitude_deg">114.374548</SimpleData>
+		<SimpleData name="elevation_ft">3</SimpleData>
+		<SimpleData name="local_code">SP12</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.374548,22.411561</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.26">
+	<name>Hei Ling Chau Addiction Treatment Centre Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.26</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.256247</SimpleData>
+		<SimpleData name="longitude_deg">114.03066</SimpleData>
+		<SimpleData name="elevation_ft">239</SimpleData>
+		<SimpleData name="local_code">CC05</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.03066,22.256247</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.27">
+	<name>Hei Ling Chau Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.27</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.248</SimpleData>
+		<SimpleData name="longitude_deg">114.04213</SimpleData>
+		<SimpleData name="elevation_ft">272</SimpleData>
+		<SimpleData name="local_code">CC03</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.04213,22.248</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.28">
+	<name>High Island Dam Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.28</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.37986</SimpleData>
+		<SimpleData name="longitude_deg">114.33768</SimpleData>
+		<SimpleData name="elevation_ft">207</SimpleData>
+		<SimpleData name="local_code">SP04</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.33768,22.37986</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.29">
+	<name>Hill 275 Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.29</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.24976</SimpleData>
+		<SimpleData name="longitude_deg">113.98971</SimpleData>
+		<SimpleData name="elevation_ft">892</SimpleData>
+		<SimpleData name="local_code">LT23</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.98971,22.24976</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.30">
+	<name>HKGFS  Wan Chai Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.30</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.285045</SimpleData>
+		<SimpleData name="longitude_deg">114.174277</SimpleData>
+		<SimpleData name="elevation_ft">3</SimpleData>
+		<SimpleData name="local_code">HK07</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.174277,22.285045</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.31">
+	<name>Hong Kong Golf Club Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.31</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.50086</SimpleData>
+		<SimpleData name="longitude_deg">114.11614</SimpleData>
+		<SimpleData name="elevation_ft">36</SimpleData>
+		<SimpleData name="local_code">WB17</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.11614,22.50086</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.32">
+	<name>Hong Kong Maritime Service Training Institute Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.32</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.36011</SimpleData>
+		<SimpleData name="longitude_deg">114.0184</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.0184,22.36011</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.33">
+	<name>Hong Kong Police College Alternate Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.33</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.24745</SimpleData>
+		<SimpleData name="longitude_deg">114.173</SimpleData>
+		<SimpleData name="elevation_ft">30</SimpleData>
+		<SimpleData name="local_code">HK09A</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.173,22.24745</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.34">
+	<name>Hong Kong Police Sports and Recreation Club Boundary Street Emergency Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.34</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.32714</SimpleData>
+		<SimpleData name="longitude_deg">114.16976</SimpleData>
+		<SimpleData name="elevation_ft">16</SimpleData>
+		<SimpleData name="local_code">KL16</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.16976,22.32714</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.35">
+	<name>Hong Kong Police Tactical Unit Headquarters Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.35</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.48967</SimpleData>
+		<SimpleData name="longitude_deg">114.13245</SimpleData>
+		<SimpleData name="elevation_ft">112</SimpleData>
+		<SimpleData name="local_code">WB15</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.13245,22.48967</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.36">
+	<name>Hong Kong Sea School Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.36</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.219076</SimpleData>
+		<SimpleData name="longitude_deg">114.215286</SimpleData>
+		<SimpleData name="elevation_ft">3</SimpleData>
+		<SimpleData name="local_code">HK15</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.215286,22.219076</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.37">
+	<name>Hong Kong University of Science and Technology Emergency Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.37</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.33907</SimpleData>
+		<SimpleData name="longitude_deg">114.26383</SimpleData>
+		<SimpleData name="elevation_ft">308</SimpleData>
+		<SimpleData name="local_code">IS06</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.26383,22.33907</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.38">
+	<name>Island House Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.38</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.44537</SimpleData>
+		<SimpleData name="longitude_deg">114.17942</SimpleData>
+		<SimpleData name="local_code">JB05</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.17942,22.44537</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.39">
+	<name>Jockey Club Kau Sai Chau Golf Course North Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.39</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.37066</SimpleData>
+		<SimpleData name="longitude_deg">114.312</SimpleData>
+		<SimpleData name="elevation_ft">121</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.312,22.37066</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.40">
+	<name>Kadoorie Base Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.40</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.431</SimpleData>
+		<SimpleData name="longitude_deg">114.1106</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.1106,22.431</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.41">
+	<name>Kadoorie Farm Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.41</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.43316</SimpleData>
+		<SimpleData name="longitude_deg">114.12094</SimpleData>
+		<SimpleData name="elevation_ft">947</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.12094,22.43316</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.42">
+	<name>Kai Keng Shan Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.42</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.388736</SimpleData>
+		<SimpleData name="longitude_deg">113.99522</SimpleData>
+		<SimpleData name="elevation_ft">1608</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.99522,22.388736</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.43">
+	<name>Kau Sai Chau Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.43</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.36649</SimpleData>
+		<SimpleData name="longitude_deg">114.30794</SimpleData>
+		<SimpleData name="elevation_ft">94</SimpleData>
+		<SimpleData name="local_code">IS07</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.30794,22.36649</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.44">
+	<name>Kau Shat Wan Government Explosive Depot Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.44</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.27199</SimpleData>
+		<SimpleData name="longitude_deg">114.02147</SimpleData>
+		<SimpleData name="elevation_ft">7</SimpleData>
+		<SimpleData name="local_code">LT32</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.02147,22.27199</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.45">
+	<name>Kau Tung Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.45</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.35605</SimpleData>
+		<SimpleData name="longitude_deg">114.32358</SimpleData>
+		<SimpleData name="elevation_ft">220</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.32358,22.35605</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.46">
+	<name>Kau Yi Chau Radar Station Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.46</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.283669</SimpleData>
+		<SimpleData name="longitude_deg">114.075829</SimpleData>
+		<SimpleData name="elevation_ft">348</SimpleData>
+		<SimpleData name="local_code">HK13</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.075829,22.283669</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.47">
+	<name>Kowloon Hills Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.47</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.34638</SimpleData>
+		<SimpleData name="longitude_deg">114.15287</SimpleData>
+		<SimpleData name="elevation_ft">719</SimpleData>
+		<SimpleData name="local_code">KL06</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.15287,22.34638</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.48">
+	<name>Kowloon Peak Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.48</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.34098</SimpleData>
+		<SimpleData name="longitude_deg">114.22318</SimpleData>
+		<SimpleData name="elevation_ft">1929</SimpleData>
+		<SimpleData name="local_code">KL08</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.22318,22.34098</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.49">
+	<name>Lamma Island/Nga Kau Wan Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.49</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.2296</SimpleData>
+		<SimpleData name="longitude_deg">114.10976</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.10976,22.2296</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.50">
+	<name>Lamma Mo Tat Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.50</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.202265</SimpleData>
+		<SimpleData name="longitude_deg">114.146239</SimpleData>
+		<SimpleData name="elevation_ft">72</SimpleData>
+		<SimpleData name="local_code">HK04</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.146239,22.202265</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.51">
+	<name>Lamma Power Station Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.51</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.219311</SimpleData>
+		<SimpleData name="longitude_deg">114.103827</SimpleData>
+		<SimpleData name="elevation_ft">3</SimpleData>
+		<SimpleData name="local_code">HK05</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.103827,22.219311</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.52">
+	<name>Lamma Sok Kwu Wan Emergency Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.52</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.206218</SimpleData>
+		<SimpleData name="longitude_deg">114.132499</SimpleData>
+		<SimpleData name="elevation_ft">3</SimpleData>
+		<SimpleData name="local_code">HK03</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.132499,22.206218</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.53">
+	<name>Lamma Transmitting Station Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.53</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.20539</SimpleData>
+		<SimpleData name="longitude_deg">114.13867</SimpleData>
+		<SimpleData name="elevation_ft">761</SimpleData>
+		<SimpleData name="local_code">HK06</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.13867,22.20539</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.54">
+	<name>Lamma Yung Shue Wan Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.54</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.224869</SimpleData>
+		<SimpleData name="longitude_deg">114.10869</SimpleData>
+		<SimpleData name="elevation_ft">3</SimpleData>
+		<SimpleData name="local_code">HK02</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.10869,22.224869</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.55">
+	<name>Lead Mine Pass Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.55</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.41201</SimpleData>
+		<SimpleData name="longitude_deg">114.15855</SimpleData>
+		<SimpleData name="local_code">JB08</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.15855,22.41201</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.56">
+	<name>Lo Wu Range Emergency Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.56</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.51772</SimpleData>
+		<SimpleData name="longitude_deg">114.10086</SimpleData>
+		<SimpleData name="local_code">P05</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.10086,22.51772</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.57">
+	<name>Lok Ma Chau Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.57</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.511474</SimpleData>
+		<SimpleData name="longitude_deg">114.073745</SimpleData>
+		<SimpleData name="elevation_ft">10</SimpleData>
+		<SimpleData name="local_code">P02</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.073745,22.511474</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.58">
+	<name>Long Ke Drug Rehabilitation Centre Emergency Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.58</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.37608</SimpleData>
+		<SimpleData name="longitude_deg">114.37524</SimpleData>
+		<SimpleData name="elevation_ft">10</SimpleData>
+		<SimpleData name="local_code">SP16A</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.37524,22.37608</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.59">
+	<name>Long Ke Wan Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.59</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.37472</SimpleData>
+		<SimpleData name="longitude_deg">114.37618</SimpleData>
+		<SimpleData name="elevation_ft">3</SimpleData>
+		<SimpleData name="local_code">SP16</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.37618,22.37472</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.60">
+	<name>Luk Keng Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.60</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.511414</SimpleData>
+		<SimpleData name="longitude_deg">114.211731</SimpleData>
+		<SimpleData name="elevation_ft">479</SimpleData>
+		<SimpleData name="local_code">EB07</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.211731,22.511414</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.61">
+	<name>Luk Tei Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.61</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.25783</SimpleData>
+		<SimpleData name="longitude_deg">113.98398</SimpleData>
+		<SimpleData name="elevation_ft">528</SimpleData>
+		<SimpleData name="local_code">LT12</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.98398,22.25783</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.62">
+	<name>Lung Kwu Chau Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.62</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.3773</SimpleData>
+		<SimpleData name="longitude_deg">113.88287</SimpleData>
+		<SimpleData name="local_code">LT35</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.88287,22.3773</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.63">
+	<name>Lut Chau North Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.63</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.482271</SimpleData>
+		<SimpleData name="longitude_deg">114.032497</SimpleData>
+		<SimpleData name="elevation_ft">3</SimpleData>
+		<SimpleData name="local_code">WB12</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.032497,22.482271</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.64">
+	<name>Man Kam To Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.64</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.537939</SimpleData>
+		<SimpleData name="longitude_deg">114.126538</SimpleData>
+		<SimpleData name="elevation_ft">144</SimpleData>
+		<SimpleData name="local_code">P10</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.126538,22.537939</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.65">
+	<name>Marine East Division Police Station Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.65</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.37512</SimpleData>
+		<SimpleData name="longitude_deg">114.27429</SimpleData>
+		<SimpleData name="elevation_ft">16</SimpleData>
+		<SimpleData name="local_code">IS05</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.27429,22.37512</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.66">
+	<name>Marine North Division Police Station Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.66</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.41043</SimpleData>
+		<SimpleData name="longitude_deg">114.21418</SimpleData>
+		<SimpleData name="local_code">JB11</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.21418,22.41043</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.67">
+	<name>Mui Wo Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.67</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.2608</SimpleData>
+		<SimpleData name="longitude_deg">114.00622</SimpleData>
+		<SimpleData name="elevation_ft">5</SimpleData>
+		<SimpleData name="local_code">LT16</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.00622,22.2608</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.68">
+	<name>Nam Long Shan (Brick Hill) Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.68</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.240588</SimpleData>
+		<SimpleData name="longitude_deg">114.173145</SimpleData>
+		<SimpleData name="local_code">HK21</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.173145,22.240588</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.69">
+	<name>Ngau Liu Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.69</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.39139</SimpleData>
+		<SimpleData name="longitude_deg">114.27365</SimpleData>
+		<SimpleData name="local_code">TL12</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.27365,22.39139</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.70">
+	<name>Ngong Shuen Barracks Depot Emergency Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.70</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.321029</SimpleData>
+		<SimpleData name="longitude_deg">114.140817</SimpleData>
+		<SimpleData name="elevation_ft">26</SimpleData>
+		<SimpleData name="local_code">KL05</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.140817,22.321029</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.71">
+	<name>North Lantau Island Launching Station Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.71</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.31461</SimpleData>
+		<SimpleData name="longitude_deg">114.00631</SimpleData>
+		<SimpleData name="elevation_ft">872</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.00631,22.31461</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.72">
+	<name>Pak Fa Shan Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.72</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.558047</SimpleData>
+		<SimpleData name="longitude_deg">114.163195</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.163195,22.558047</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.73">
+	<name>Pak Hok Chau Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.73</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.49612</SimpleData>
+		<SimpleData name="longitude_deg">114.04836</SimpleData>
+		<SimpleData name="elevation_ft">3</SimpleData>
+		<SimpleData name="local_code">P01</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.04836,22.49612</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.74">
+	<name>Pamela Youde Nethersole Eastern Hospital Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.74</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.269411</SimpleData>
+		<SimpleData name="longitude_deg">114.236398</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.236398,22.269411</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.75">
+	<name>Peng Chau Mini Soccer Pitch Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.75</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.288128</SimpleData>
+		<SimpleData name="longitude_deg">114.03873</SimpleData>
+		<SimpleData name="elevation_ft">66</SimpleData>
+		<SimpleData name="local_code">HK01A</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.03873,22.288128</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.76">
+	<name>Peng Chau North Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.76</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.290228</SimpleData>
+		<SimpleData name="longitude_deg">114.036466</SimpleData>
+		<SimpleData name="elevation_ft">3</SimpleData>
+		<SimpleData name="local_code">HK01</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.036466,22.290228</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.77">
+	<name>Peninsula Hotel Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.77</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.29539</SimpleData>
+		<SimpleData name="longitude_deg">114.171816</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.171816,22.29539</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.78">
+	<name>Pennys Bay Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.78</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.30885</SimpleData>
+		<SimpleData name="longitude_deg">114.03388</SimpleData>
+		<SimpleData name="elevation_ft">3</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.03388,22.30885</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.79">
+	<name>Pennys Bay Power Station Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.79</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.32095</SimpleData>
+		<SimpleData name="longitude_deg">114.04086</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.04086,22.32095</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.80">
+	<name>People's Liberation Army Garrison Hospital Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.80</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.30628</SimpleData>
+		<SimpleData name="longitude_deg">114.17433</SimpleData>
+		<SimpleData name="local_code">KL10</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.17433,22.30628</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.81">
+	<name>Pillar Point Emergency Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.81</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.36019</SimpleData>
+		<SimpleData name="longitude_deg">113.94733</SimpleData>
+		<SimpleData name="elevation_ft">10</SimpleData>
+		<SimpleData name="local_code">CP15</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.94733,22.36019</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.82">
+	<name>Ping Chau Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.82</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.547742</SimpleData>
+		<SimpleData name="longitude_deg">114.428353</SimpleData>
+		<SimpleData name="elevation_ft">118</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.428353,22.547742</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.83">
+	<name>PLA Base Ngong Shuen Chau Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.83</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.31912</SimpleData>
+		<SimpleData name="longitude_deg">114.13497</SimpleData>
+		<SimpleData name="elevation_ft">26</SimpleData>
+		<SimpleData name="local_code">KL11</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.13497,22.31912</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.84">
+	<name>Pui O Emergency Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.84</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.24132</SimpleData>
+		<SimpleData name="longitude_deg">113.97744</SimpleData>
+		<SimpleData name="elevation_ft">20</SimpleData>
+		<SimpleData name="local_code">LT19</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.97744,22.24132</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.85">
+	<name>Robins Nest Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.85</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.5399</SimpleData>
+		<SimpleData name="longitude_deg">114.18718</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.18718,22.5399</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.86">
+	<name>Sai Wan Tai Long Bay Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.86</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.39835</SimpleData>
+		<SimpleData name="longitude_deg">114.36995</SimpleData>
+		<SimpleData name="elevation_ft">3</SimpleData>
+		<SimpleData name="local_code">SP10</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.36995,22.39835</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.87">
+	<name>San Tin Barracks Sport Pitch Emergency Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.87</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.49023</SimpleData>
+		<SimpleData name="longitude_deg">114.08175</SimpleData>
+		<SimpleData name="elevation_ft">62</SimpleData>
+		<SimpleData name="local_code">WB02</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.08175,22.49023</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.88">
+	<name>San Wai/Tai Ling Ranges Emergency Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.88</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.51053</SimpleData>
+		<SimpleData name="longitude_deg">114.14183</SimpleData>
+		<SimpleData name="elevation_ft">125</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.14183,22.51053</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.89">
+	<name>Sea Ranch Lantau Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.89</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.21343</SimpleData>
+		<SimpleData name="longitude_deg">113.98862</SimpleData>
+		<SimpleData name="elevation_ft">131</SimpleData>
+		<SimpleData name="local_code">LT13</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.98862,22.21343</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.90">
+	<name>Sha Chau Approach Surveillance Radar Station Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.90</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.345667</SimpleData>
+		<SimpleData name="longitude_deg">113.889775</SimpleData>
+		<SimpleData name="elevation_ft">115</SimpleData>
+		<SimpleData name="local_code">LT28</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.889775,22.345667</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.91">
+	<name>Sha Chau Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.91</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.34587</SimpleData>
+		<SimpleData name="longitude_deg">113.89249</SimpleData>
+		<SimpleData name="elevation_ft">3</SimpleData>
+		<SimpleData name="local_code">LT34</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.89249,22.34587</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.92">
+	<name>Sha Ling Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.92</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.53301</SimpleData>
+		<SimpleData name="longitude_deg">114.11995</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.11995,22.53301</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.93">
+	<name>Sha Lo Wan Emergency Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.93</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.28937</SimpleData>
+		<SimpleData name="longitude_deg">113.90243</SimpleData>
+		<SimpleData name="elevation_ft">3</SimpleData>
+		<SimpleData name="local_code">LT05</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.90243,22.28937</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.94">
+	<name>Sha Tin Fire Station Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.94</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.391</SimpleData>
+		<SimpleData name="longitude_deg">114.19973</SimpleData>
+		<SimpleData name="local_code">JB09</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.19973,22.391</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.95">
+	<name>Shek Kong Airfield (Northern Dispersal) Emergency Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.95</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.43932</SimpleData>
+		<SimpleData name="longitude_deg">114.07532</SimpleData>
+		<SimpleData name="elevation_ft">26</SimpleData>
+		<SimpleData name="local_code">SK04</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.07532,22.43932</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.96">
+	<name>Shek Kong Airfield (Southern Dispersal) Emergency Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.96</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.4344</SimpleData>
+		<SimpleData name="longitude_deg">114.08413</SimpleData>
+		<SimpleData name="local_code">SK07</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.08413,22.4344</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.97">
+	<name>Shek Kong Car Park Emergency Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.97</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.4396</SimpleData>
+		<SimpleData name="longitude_deg">114.07915</SimpleData>
+		<SimpleData name="local_code">SK01</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.07915,22.4396</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.98">
+	<name>Shek Kong Parade Square Emergency Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.98</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.4401</SimpleData>
+		<SimpleData name="longitude_deg">114.08133</SimpleData>
+		<SimpleData name="elevation_ft">39</SimpleData>
+		<SimpleData name="local_code">SK02</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.08133,22.4401</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.99">
+	<name>Shek Kong Polo Pitch Emergency Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.99</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.434535</SimpleData>
+		<SimpleData name="longitude_deg">114.080824</SimpleData>
+		<SimpleData name="local_code">SK06</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.080824,22.434535</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.100">
+	<name>Shek Kong Sports Pitches Emergency Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.100</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.43791</SimpleData>
+		<SimpleData name="longitude_deg">114.08317</SimpleData>
+		<SimpleData name="local_code">SK03</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.08317,22.43791</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.101">
+	<name>Shek Kong Village School Emergency Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.101</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.427782</SimpleData>
+		<SimpleData name="longitude_deg">114.108357</SimpleData>
+		<SimpleData name="local_code">SK08</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.108357,22.427782</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.102">
+	<name>Shek Kwu Chau Doctors House Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.102</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.194421</SimpleData>
+		<SimpleData name="longitude_deg">113.993517</SimpleData>
+		<SimpleData name="elevation_ft">95</SimpleData>
+		<SimpleData name="local_code">CC02</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.993517,22.194421</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.103">
+	<name>Shek Kwu Chau Radar Station Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.103</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.19702</SimpleData>
+		<SimpleData name="longitude_deg">113.98707</SimpleData>
+		<SimpleData name="elevation_ft">512</SimpleData>
+		<SimpleData name="local_code">CC01</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.98707,22.19702</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.104">
+	<name>Shek Pik Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.104</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.22028</SimpleData>
+		<SimpleData name="longitude_deg">113.88933</SimpleData>
+		<SimpleData name="elevation_ft">75</SimpleData>
+		<SimpleData name="local_code">LT04</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.88933,22.22028</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.105">
+	<name>Shek Tsai Po Athletic Training Field Emergency Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.105</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.25465</SimpleData>
+		<SimpleData name="longitude_deg">113.85985</SimpleData>
+		<SimpleData name="elevation_ft">3</SimpleData>
+		<SimpleData name="local_code">LT02</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.85985,22.25465</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.106">
+	<name>Shek Uk Shan Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.106</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.43555</SimpleData>
+		<SimpleData name="longitude_deg">114.30572</SimpleData>
+		<SimpleData name="elevation_ft">1532</SimpleData>
+		<SimpleData name="local_code">SP03</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.30572,22.43555</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.107">
+	<name>Shui Hau Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.107</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.222866</SimpleData>
+		<SimpleData name="longitude_deg">113.908728</SimpleData>
+		<SimpleData name="elevation_ft">196</SimpleData>
+		<SimpleData name="local_code">LT06</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.908728,22.222866</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.108">
+	<name>Shui Long Wo Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.108</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.40305</SimpleData>
+		<SimpleData name="longitude_deg">114.27703</SimpleData>
+		<SimpleData name="local_code">IS01</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.27703,22.40305</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.109">
+	<name>Shun Tak Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.109</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.288868</SimpleData>
+		<SimpleData name="longitude_deg">114.152369</SimpleData>
+		<SimpleData name="elevation_ft">107</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.152369,22.288868</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.110">
+	<name>Siu Mo To (East Brother) Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.110</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.33826</SimpleData>
+		<SimpleData name="longitude_deg">113.98195</SimpleData>
+		<SimpleData name="elevation_ft">3</SimpleData>
+		<SimpleData name="local_code">LT31</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.98195,22.33826</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.111">
+	<name>Soko Football Pitch Emergency Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.111</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.16613</SimpleData>
+		<SimpleData name="longitude_deg">113.91276</SimpleData>
+		<SimpleData name="elevation_ft">10</SimpleData>
+		<SimpleData name="local_code">LT08A</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.91276,22.16613</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.112">
+	<name>Soko Islands Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.112</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.16357</SimpleData>
+		<SimpleData name="longitude_deg">113.91086</SimpleData>
+		<SimpleData name="elevation_ft">144</SimpleData>
+		<SimpleData name="local_code">LT08</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.91086,22.16357</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.113">
+	<name>Stanley Fort Emergency Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.113</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.20049</SimpleData>
+		<SimpleData name="longitude_deg">114.21782</SimpleData>
+		<SimpleData name="elevation_ft">381</SimpleData>
+		<SimpleData name="local_code">HK11</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.21782,22.20049</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.114">
+	<name>Stanley Prison Emergency Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.114</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.21053</SimpleData>
+		<SimpleData name="longitude_deg">114.21853</SimpleData>
+		<SimpleData name="elevation_ft">72</SimpleData>
+		<SimpleData name="local_code">HK12</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.21853,22.21053</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.115">
+	<name>Stanley Village School Emergency Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.115</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.21548</SimpleData>
+		<SimpleData name="longitude_deg">114.21455</SimpleData>
+		<SimpleData name="elevation_ft">52</SimpleData>
+		<SimpleData name="local_code">HK10</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.21455,22.21548</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.116">
+	<name>Strafford House Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.116</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.43938</SimpleData>
+		<SimpleData name="longitude_deg">114.18048</SimpleData>
+		<SimpleData name="local_code">JB04</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.18048,22.43938</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.117">
+	<name>Tai A Chau Landing Number 2 Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.117</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.16771</SimpleData>
+		<SimpleData name="longitude_deg">113.90877</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.90877,22.16771</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.118">
+	<name>Tai Long Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.118</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.41748</SimpleData>
+		<SimpleData name="longitude_deg">114.37253</SimpleData>
+		<SimpleData name="elevation_ft">13</SimpleData>
+		<SimpleData name="local_code">SP11</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.37253,22.41748</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.119">
+	<name>Tai Mei Tuk Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.119</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.46838</SimpleData>
+		<SimpleData name="longitude_deg">114.23462</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.23462,22.46838</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.120">
+	<name>Tai Mo Shan Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.120</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.41235</SimpleData>
+		<SimpleData name="longitude_deg">114.12516</SimpleData>
+		<SimpleData name="local_code">JB03</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.12516,22.41235</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.121">
+	<name>Tai Mo To (West Brother) Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.121</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.33003</SimpleData>
+		<SimpleData name="longitude_deg">113.96767</SimpleData>
+		<SimpleData name="elevation_ft">3</SimpleData>
+		<SimpleData name="local_code">LT37</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.96767,22.33003</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.122">
+	<name>Tai O Barracks Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.122</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.255732</SimpleData>
+		<SimpleData name="longitude_deg">113.853207</SimpleData>
+		<SimpleData name="elevation_ft">276</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.853207,22.255732</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.123">
+	<name>Tai Po Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.123</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.45263</SimpleData>
+		<SimpleData name="longitude_deg">114.18928</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.18928,22.45263</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.124">
+	<name>Tai Tan Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.124</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.44106</SimpleData>
+		<SimpleData name="longitude_deg">114.32785</SimpleData>
+		<SimpleData name="elevation_ft">374</SimpleData>
+		<SimpleData name="local_code">SP22</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.32785,22.44106</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.125">
+	<name>Tak Wu Ling Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.125</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.558024</SimpleData>
+		<SimpleData name="longitude_deg">114.161769</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.161769,22.558024</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.126">
+	<name>Tap Mun Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.126</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.47199</SimpleData>
+		<SimpleData name="longitude_deg">114.36306</SimpleData>
+		<SimpleData name="elevation_ft">95</SimpleData>
+		<SimpleData name="local_code">SP09</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.36306,22.47199</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.127">
+	<name>Town Island Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.127</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.33125</SimpleData>
+		<SimpleData name="longitude_deg">114.36261</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.36261,22.33125</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.128">
+	<name>Tsim Bei Tsui Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.128</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.48616</SimpleData>
+		<SimpleData name="longitude_deg">114.0115</SimpleData>
+		<SimpleData name="elevation_ft">3</SimpleData>
+		<SimpleData name="local_code">WB13</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.0115,22.48616</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.129">
+	<name>Tsing Shan Close Quarters Battle Range Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.129</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.42501</SimpleData>
+		<SimpleData name="longitude_deg">113.94687</SimpleData>
+		<SimpleData name="elevation_ft">89</SimpleData>
+		<SimpleData name="local_code">CP01</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.94687,22.42501</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.130">
+	<name>Tsing Shan Range Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.130</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.4412</SimpleData>
+		<SimpleData name="longitude_deg">113.96504</SimpleData>
+		<SimpleData name="elevation_ft">420</SimpleData>
+		<SimpleData name="local_code">CP09</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.96504,22.4412</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.131">
+	<name>Tsing Shan Range Pak Nai Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.131</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.43353</SimpleData>
+		<SimpleData name="longitude_deg">113.9595</SimpleData>
+		<SimpleData name="elevation_ft">413</SimpleData>
+		<SimpleData name="local_code">CP04</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.9595,22.43353</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.132">
+	<name>Tsing Shan Range Yuen Tau Shan Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.132</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.43268</SimpleData>
+		<SimpleData name="longitude_deg">113.97376</SimpleData>
+		<SimpleData name="elevation_ft">1198</SimpleData>
+		<SimpleData name="local_code">CP11</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.97376,22.43268</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.133">
+	<name>Tsing Yi West Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.133</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.35282</SimpleData>
+		<SimpleData name="longitude_deg">114.08419</SimpleData>
+		<SimpleData name="elevation_ft">184</SimpleData>
+		<SimpleData name="local_code">KL20</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.08419,22.35282</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.134">
+	<name>Tuen Mun Hospital Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.134</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.407091</SimpleData>
+		<SimpleData name="longitude_deg">113.975226</SimpleData>
+		<SimpleData name="elevation_ft">16</SimpleData>
+		<SimpleData name="local_code">TL13</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.975226,22.407091</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.135">
+	<name>Tung Chung Bay Emergency Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.135</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.2802</SimpleData>
+		<SimpleData name="longitude_deg">113.93057</SimpleData>
+		<SimpleData name="elevation_ft">3</SimpleData>
+		<SimpleData name="local_code">LT10</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.93057,22.2802</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.136">
+	<name>Tung Lung Island Upper Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.136</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.248222</SimpleData>
+		<SimpleData name="longitude_deg">114.291921</SimpleData>
+		<SimpleData name="elevation_ft">764</SimpleData>
+		<SimpleData name="local_code">HK19</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.291921,22.248222</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.137">
+	<name>Twisk Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.137</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.407686</SimpleData>
+		<SimpleData name="longitude_deg">114.100651</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.100651,22.407686</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.138">
+	<name>Waglan Island Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.138</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.182743</SimpleData>
+		<SimpleData name="longitude_deg">114.303823</SimpleData>
+		<SimpleData name="elevation_ft">79</SimpleData>
+		<SimpleData name="local_code">PT02</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.303823,22.182743</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.139">
+	<name>Wo Hop Shek Cemetery Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.139</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.47148</SimpleData>
+		<SimpleData name="longitude_deg">114.13605</SimpleData>
+		<SimpleData name="elevation_ft">1102</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.13605,22.47148</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.140">
+	<name>Wong Mau Kok Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.140</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.46581</SimpleData>
+		<SimpleData name="longitude_deg">114.33769</SimpleData>
+		<SimpleData name="elevation_ft">98</SimpleData>
+		<SimpleData name="local_code">SP08</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.33769,22.46581</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.141">
+	<name>Yim Tin Pok Playground Emergency Heliport</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.141</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.25138</SimpleData>
+		<SimpleData name="longitude_deg">113.86373</SimpleData>
+		<SimpleData name="elevation_ft">3</SimpleData>
+		<SimpleData name="local_code">LT03</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>113.86373,22.25138</coordinates></Point>
+  </Placemark>
+  <Placemark id="22__helipads.142">
+	<name>Yuen Tsuen Helipad</name>
+	<ExtendedData><SchemaData schemaUrl="#22__helipads">
+		<SimpleData name="id">helipads.142</SimpleData>
+		<SimpleData name="tessellate">-1</SimpleData>
+		<SimpleData name="extrude">0</SimpleData>
+		<SimpleData name="visibility">-1</SimpleData>
+		<SimpleData name="type">heliport</SimpleData>
+		<SimpleData name="latitude_deg">22.39678</SimpleData>
+		<SimpleData name="longitude_deg">114.0486</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>114.0486,22.39678</coordinates></Point>
+  </Placemark>
+</Folder>
+</Document></kml>

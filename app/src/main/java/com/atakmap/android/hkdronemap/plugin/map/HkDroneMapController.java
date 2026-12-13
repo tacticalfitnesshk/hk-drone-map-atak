@@ -1,0 +1,629 @@
+package com.atakmap.android.hkdronemap.plugin.map;
+
+import android.os.Handler;
+import android.os.Looper;
+
+import com.atakmap.android.drawing.mapItems.DrawingCircle;
+import com.atakmap.android.drawing.mapItems.DrawingShape;
+import com.atakmap.android.hkdronemap.plugin.model.DroneMapSnapshot;
+import com.atakmap.android.hkdronemap.plugin.model.HelipadItem;
+import com.atakmap.android.hkdronemap.plugin.model.LatLon;
+import com.atakmap.android.hkdronemap.plugin.model.ParaglidingArea;
+import com.atakmap.android.hkdronemap.plugin.model.PowerLineItem;
+import com.atakmap.android.hkdronemap.plugin.model.PowerTowerItem;
+import com.atakmap.android.hkdronemap.plugin.model.RfzZone;
+import com.atakmap.android.maps.DefaultMapGroup;
+import com.atakmap.android.maps.MapEvent;
+import com.atakmap.android.maps.MapEventDispatcher;
+import com.atakmap.android.maps.MapItem;
+import com.atakmap.android.maps.MapView;
+import com.atakmap.android.maps.Marker;
+import com.atakmap.android.maps.Shape;
+import com.atakmap.android.overlay.DefaultMapGroupOverlay;
+import com.atakmap.android.util.ATAKUtilities;
+import com.atakmap.coremap.log.Log;
+import com.atakmap.coremap.maps.coords.GeoBounds;
+import com.atakmap.coremap.maps.coords.GeoPoint;
+import com.atakmap.coremap.maps.coords.GeoPointMetaData;
+import com.atakmap.map.CameraController;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Owns the "HK Drone Map" ATAK MapGroup hierarchy with four independent layer toggles:
+ *   1. CAD Daily RFZ + 2.5 km Prohibition Flight Area (22.3133 N, 114.0433 E) -> Direct Geofence
+ *   2. Hong Kong Helipads (142 from Helipads.kml)
+ *   3. Overhead Power Cables & Electrical Cable Towers (235 lines + 1,210 zoom-culled towers)
+ *   4. CAD Paragliding Activity Areas (8 official polygons + altitude ceilings)
+ */
+public final class HkDroneMapController {
+
+    private static final String TAG = "HkDroneMapController";
+
+    public static final String META_KIND = "hkdm_kind";
+    public static final String META_TARGET_UID = "hkdm_target_uid";
+
+    public static final String KIND_RFZ = "rfz";
+    public static final String KIND_HELIPAD = "helipad";
+    public static final String KIND_POWER_LINE = "power_line";
+    public static final String KIND_POWER_TOWER = "power_tower";
+    public static final String KIND_PARAGLIDING = "paragliding";
+
+    // Render electrical cable tower markers when map resolution <= 22 m/pixel
+    private static final double TOWER_MAX_RESOLUTION_MPP = 22.0;
+    private static final int MAX_VISIBLE_TOWERS = 260;
+
+    public interface FeatureSelectionListener {
+        void onFeatureSelected(String kind, String uid);
+    }
+
+    private final MapView mapView;
+    private final RfzGeoFenceController geoFenceController;
+    private final FeatureSelectionListener selectionListener;
+    private final DroneIconFactory iconFactory = new DroneIconFactory();
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+
+    private final DefaultMapGroup rootGroup;
+    private final DefaultMapGroup rfzGroup;
+    private final DefaultMapGroup helipadGroup;
+    private final DefaultMapGroup powerLineGroup;
+    private final DefaultMapGroup powerTowerGroup;
+    private final DefaultMapGroup paraglidingGroup;
+    private final DefaultMapGroupOverlay mapOverlay;
+
+    private final Map<String, Shape> rfzShapesByUid = new HashMap<>();
+    private final Map<String, Shape> geofenceableShapesByUid = new HashMap<>();
+    private Marker prohibitionCenterMarker;
+
+    private DroneMapSnapshot currentSnapshot;
+    private boolean showRfz = true;
+    private boolean showHelipads = false;
+    private boolean showPowerGrid = false;
+    private boolean showParagliding = false;
+    private boolean disposed = false;
+
+    private final Runnable refreshTowersTask = this::rebuildVisibleTowers;
+
+    private final MapEventDispatcher.MapEventDispatchListener itemClickListener =
+            this::handleItemClick;
+
+    private void handleItemClick(MapEvent event) {
+        if (disposed || event == null) return;
+        MapItem item = event.getItem();
+        if (item == null) return;
+        String kind = item.getMetaString(META_KIND, null);
+        String targetUid = item.getMetaString(META_TARGET_UID, null);
+        if (kind != null && targetUid != null && selectionListener != null) {
+            selectionListener.onFeatureSelected(kind, targetUid);
+        }
+    }
+
+    private final MapView.OnMapMovedListener mapMovedListener = (view, animate) -> {
+        if (disposed || !showPowerGrid) return;
+        mainHandler.removeCallbacks(refreshTowersTask);
+        mainHandler.postDelayed(refreshTowersTask, 250L);
+    };
+
+    private final RfzGeoFenceController.FenceStateListener fenceStateListener = armedUids ->
+            mainHandler.post(() -> updateArmedStyles(armedUids));
+
+    public HkDroneMapController(
+            MapView mapView,
+            RfzGeoFenceController geoFenceController,
+            FeatureSelectionListener selectionListener) {
+        this.mapView = mapView;
+        this.geoFenceController = geoFenceController;
+        this.selectionListener = selectionListener;
+
+        this.rootGroup = new DefaultMapGroup("HK Drone Map");
+        this.rootGroup.setMetaBoolean("addToObjList", false);
+        this.rootGroup.setVisible(true);
+
+        this.rfzGroup = new DefaultMapGroup("CAD RFZ & Prohibition");
+        this.helipadGroup = new DefaultMapGroup("HK Helipads");
+        this.powerLineGroup = new DefaultMapGroup("Overhead Power Cables");
+        this.powerTowerGroup = new DefaultMapGroup("Electrical Cable Towers");
+        this.paraglidingGroup = new DefaultMapGroup("CAD Paragliding Areas");
+
+        this.rfzGroup.setVisible(showRfz);
+        this.helipadGroup.setVisible(showHelipads);
+        this.powerLineGroup.setVisible(showPowerGrid);
+        this.powerTowerGroup.setVisible(showPowerGrid);
+        this.paraglidingGroup.setVisible(showParagliding);
+
+        this.rootGroup.addGroup(rfzGroup);
+        this.rootGroup.addGroup(helipadGroup);
+        this.rootGroup.addGroup(powerLineGroup);
+        this.rootGroup.addGroup(powerTowerGroup);
+        this.rootGroup.addGroup(paraglidingGroup);
+
+        mapView.getRootGroup().addGroup(rootGroup);
+        this.mapOverlay = new DefaultMapGroupOverlay(mapView, rootGroup);
+        mapView.getMapOverlayManager().addOverlay(mapOverlay);
+        mapView.getMapEventDispatcher().addMapEventListener(MapEvent.ITEM_CLICK, itemClickListener);
+        mapView.addOnMapMovedListener(mapMovedListener);
+
+        if (geoFenceController != null) {
+            geoFenceController.addListener(fenceStateListener);
+        }
+    }
+
+    public void updateSnapshot(DroneMapSnapshot snapshot) {
+        this.currentSnapshot = snapshot;
+        mainHandler.post(() -> {
+            if (disposed || snapshot == null) return;
+            rebuildRfzLayer();
+            rebuildHelipadsLayer();
+            rebuildPowerLinesLayer();
+            rebuildVisibleTowers();
+            rebuildParaglidingLayer();
+        });
+    }
+
+    public boolean isShowRfz() { return showRfz; }
+    public boolean isShowHelipads() { return showHelipads; }
+    public boolean isShowPowerGrid() { return showPowerGrid; }
+    public boolean isShowParagliding() { return showParagliding; }
+
+    public void setShowRfz(boolean visible) {
+        this.showRfz = visible;
+        mainHandler.post(() -> {
+            if (disposed) return;
+            rfzGroup.setVisible(visible);
+            if (visible && rfzShapesByUid.isEmpty() && currentSnapshot != null) {
+                rebuildRfzLayer();
+            }
+        });
+    }
+
+    public void setShowHelipads(boolean visible) {
+        this.showHelipads = visible;
+        mainHandler.post(() -> {
+            if (disposed) return;
+            helipadGroup.setVisible(visible);
+            if (visible && helipadGroup.getItemCount() == 0 && currentSnapshot != null) {
+                rebuildHelipadsLayer();
+            }
+        });
+    }
+
+    public void setShowPowerGrid(boolean visible) {
+        this.showPowerGrid = visible;
+        mainHandler.post(() -> {
+            if (disposed) return;
+            powerLineGroup.setVisible(visible);
+            powerTowerGroup.setVisible(visible);
+            if (visible && currentSnapshot != null) {
+                if (powerLineGroup.getItemCount() == 0) {
+                    rebuildPowerLinesLayer();
+                }
+                rebuildVisibleTowers();
+            } else if (!visible) {
+                powerTowerGroup.clearItems();
+            }
+        });
+    }
+
+    public void setShowParagliding(boolean visible) {
+        this.showParagliding = visible;
+        mainHandler.post(() -> {
+            if (disposed) return;
+            paraglidingGroup.setVisible(visible);
+            if (visible && paraglidingGroup.getItemCount() == 0 && currentSnapshot != null) {
+                rebuildParaglidingLayer();
+            }
+        });
+    }
+
+    public Shape getGeofenceableShape(String uid) {
+        return geofenceableShapesByUid.get(uid);
+    }
+
+    public boolean toggleGeoFenceForUid(String uid) {
+        if (geoFenceController == null || uid == null) return false;
+        if (geoFenceController.isArmed(uid)) {
+            geoFenceController.disarmUid(uid);
+            return false;
+        }
+        Shape shape = geofenceableShapesByUid.get(uid);
+        if (shape == null) return false;
+        if (uid.startsWith("hkdm-rfz-") || RfzZone.PROHIBITION_UID.equals(uid)) {
+            if (!showRfz) setShowRfz(true);
+        } else if (uid.startsWith("hkdm-pg-")) {
+            if (!showParagliding) setShowParagliding(true);
+        }
+        return geoFenceController.armShape(shape);
+    }
+
+    public boolean armProhibitionCircle() {
+        if (!showRfz) setShowRfz(true);
+        Shape s = geofenceableShapesByUid.get(RfzZone.PROHIBITION_UID);
+        if (s == null && currentSnapshot != null) {
+            rebuildRfzLayer();
+            s = geofenceableShapesByUid.get(RfzZone.PROHIBITION_UID);
+        }
+        return s != null && geoFenceController.armShape(s);
+    }
+
+    public int armNearbyRfzs(double radiusKm) {
+        if (currentSnapshot == null || geoFenceController == null) return 0;
+        if (!showRfz) setShowRfz(true);
+        if (rfzShapesByUid.isEmpty()) rebuildRfzLayer();
+
+        GeoPoint ref = getReferenceLocation();
+        double radiusMeters = radiusKm * 1000.0;
+        List<Shape> toArm = new ArrayList<>();
+        for (RfzZone zone : currentSnapshot.rfzZones) {
+            double distM = zone.center.distanceMetersTo(ref.getLatitude(), ref.getLongitude());
+            if (zone.isProhibitionCircle() || distM <= radiusMeters + zone.radiusMeters) {
+                Shape s = rfzShapesByUid.get(zone.uid);
+                if (s != null) toArm.add(s);
+            }
+        }
+        return geoFenceController.armShapes(toArm);
+    }
+
+    public int armAllRfzs() {
+        if (currentSnapshot == null || geoFenceController == null) return 0;
+        if (!showRfz) setShowRfz(true);
+        if (rfzShapesByUid.isEmpty()) rebuildRfzLayer();
+        return geoFenceController.armShapes(rfzShapesByUid.values());
+    }
+
+    public int disarmAllGeoFences() {
+        return geoFenceController != null ? geoFenceController.disarmAllPluginFences() : 0;
+    }
+
+    public GeoPoint getReferenceLocation() {
+        try {
+            Marker self = mapView.getSelfMarker();
+            if (self != null && self.getPoint() != null && self.getPoint().isValid()) {
+                double lat = self.getPoint().getLatitude();
+                double lon = self.getPoint().getLongitude();
+                if (lat >= 21.8 && lat <= 22.8 && lon >= 113.5 && lon <= 114.8) {
+                    return self.getPoint();
+                }
+            }
+        } catch (Exception ignored) {}
+        GeoPointMetaData center = mapView.getCenterPoint();
+        if (center != null && center.get() != null && center.get().isValid()) {
+            return center.get();
+        }
+        return new GeoPoint(22.3193, 114.1694); // Hong Kong center
+    }
+
+    public void panTo(double lat, double lon, double targetGsdMpp) {
+        if (disposed) return;
+        mainHandler.post(() -> {
+            if (disposed) return;
+            GeoPoint pt = new GeoPoint(lat, lon);
+            CameraController.Programmatic.panTo(mapView.getRenderer3(), pt, true);
+            if (targetGsdMpp > 0) {
+                CameraController.Programmatic.zoomTo(mapView.getRenderer3(), targetGsdMpp, true);
+            }
+        });
+    }
+
+    public void panToHongKongOverview() {
+        if (disposed) return;
+        mainHandler.post(() -> {
+            if (disposed) return;
+            GeoPoint[] bounds = new GeoPoint[] {
+                    new GeoPoint(22.15, 113.82),
+                    new GeoPoint(22.56, 114.44)
+            };
+            int wPad = (int) (mapView.getWidth() * 0.62);
+            int hPad = (int) (mapView.getHeight() * 0.85);
+            ATAKUtilities.scaleToFit(mapView, bounds, Math.max(200, wPad), Math.max(200, hPad));
+        });
+    }
+
+    private void rebuildRfzLayer() {
+        if (disposed || currentSnapshot == null) return;
+        rfzGroup.clearItems();
+        rfzShapesByUid.clear();
+        prohibitionCenterMarker = null;
+
+        // Keep paragliding shapes in geofenceableShapesByUid while clearing old RFZ entries
+        List<String> toRemove = new ArrayList<>();
+        for (String key : geofenceableShapesByUid.keySet()) {
+            if (key.startsWith("hkdm-rfz-") || RfzZone.PROHIBITION_UID.equals(key)) {
+                toRemove.add(key);
+            }
+        }
+        for (String k : toRemove) geofenceableShapesByUid.remove(k);
+
+        Set<String> armed = geoFenceController != null
+                ? geoFenceController.getArmedUids()
+                : java.util.Collections.emptySet();
+
+        for (RfzZone zone : currentSnapshot.rfzZones) {
+            boolean isArmed = armed.contains(zone.uid);
+            if (zone.isProhibitionCircle()) {
+                try {
+                    DrawingCircle circle = new DrawingCircle(mapView, zone.uid);
+                    circle.setTitle(zone.name);
+                    circle.setCenterPoint(GeoPointMetaData.wrap(
+                            new GeoPoint(zone.center.lat, zone.center.lon)));
+                    circle.setRadius(zone.radiusMeters);
+                    circle.setStrokeColor(isArmed ? 0xFFFACC15 : 0xFFFF1744);
+                    circle.setFillColor(isArmed ? 0x66DC2626 : 0x4AD50000);
+                    circle.setStrokeWeight(isArmed ? 4.5 : 3.2);
+                    circle.setMovable(false);
+                    circle.setEditable(false);
+                    circle.setMetaBoolean("archive", false);
+                    circle.setMetaBoolean("labels_on", true);
+                    circle.setMetaString(META_KIND, KIND_RFZ);
+                    circle.setMetaString(META_TARGET_UID, zone.uid);
+                    rfzGroup.addItem(circle);
+                    rfzShapesByUid.put(zone.uid, circle);
+                    geofenceableShapesByUid.put(zone.uid, circle);
+
+                    Marker centerMarker = new Marker(
+                            new GeoPoint(zone.center.lat, zone.center.lon),
+                            zone.uid + "-label");
+                    centerMarker.setTitle("PROHIBITION AREA (2.5 km)");
+                    centerMarker.setType("u-d-hkdm-prohib");
+                    centerMarker.setMetaBoolean("adapt_marker_icon", false);
+                    centerMarker.setIcon(iconFactory.getProhibitionCenterIcon(isArmed));
+                    centerMarker.setShowLabel(true);
+                    centerMarker.setClickable(true);
+                    centerMarker.setMetaBoolean("ignoreMenu", true);
+                    centerMarker.setMetaBoolean("nevercot", true);
+                    centerMarker.setMetaBoolean("archive", false);
+                    centerMarker.setMetaBoolean("movable", false);
+                    centerMarker.setMetaString(META_KIND, KIND_RFZ);
+                    centerMarker.setMetaString(META_TARGET_UID, zone.uid);
+                    rfzGroup.addItem(centerMarker);
+                    prohibitionCenterMarker = centerMarker;
+                } catch (Exception e) {
+                    Log.e(TAG, "Error rendering Prohibition Circle", e);
+                }
+            } else {
+                if (zone.vertices.size() < 3) continue;
+                try {
+                    DrawingShape shape = new DrawingShape(mapView, rfzGroup, zone.uid);
+                    shape.setTitle(zone.name);
+                    shape.setClosed(true);
+                    GeoPointMetaData[] pts = new GeoPointMetaData[zone.vertices.size()];
+                    for (int i = 0; i < zone.vertices.size(); i++) {
+                        LatLon ll = zone.vertices.get(i);
+                        pts[i] = GeoPointMetaData.wrap(new GeoPoint(ll.lat, ll.lon));
+                    }
+                    shape.setPoints(pts);
+                    shape.setStrokeColor(isArmed ? 0xFFFACC15 : 0xFFE53935);
+                    shape.setFillColor(isArmed ? 0x55F97316 : 0x38E53935);
+                    shape.setStrokeWeight(isArmed ? 3.5 : 1.8);
+                    shape.setMovable(false);
+                    shape.setEditable(false);
+                    shape.setMetaBoolean("archive", false);
+                    shape.setMetaBoolean("labels_on", false);
+                    shape.setMetaString(META_KIND, KIND_RFZ);
+                    shape.setMetaString(META_TARGET_UID, zone.uid);
+                    rfzGroup.addItem(shape);
+                    rfzShapesByUid.put(zone.uid, shape);
+                    geofenceableShapesByUid.put(zone.uid, shape);
+                } catch (Exception e) {
+                    Log.w(TAG, "Error rendering RFZ polygon " + zone.name + ": " + e.getMessage());
+                }
+            }
+        }
+        rfzGroup.setVisible(showRfz);
+        Log.i(TAG, "Rendered " + rfzShapesByUid.size() + " RFZ/Prohibition shapes on ATAK map");
+    }
+
+    private void rebuildHelipadsLayer() {
+        if (disposed || currentSnapshot == null) return;
+        helipadGroup.clearItems();
+        if (!showHelipads) return;
+
+        com.atakmap.coremap.maps.assets.Icon heliIcon = iconFactory.getHelipadIcon(false);
+        for (HelipadItem pad : currentSnapshot.helipads) {
+            Marker m = new Marker(new GeoPoint(pad.lat, pad.lon, pad.getElevationMeters()), pad.uid);
+            String label = pad.localCode.isEmpty() ? pad.name : (pad.localCode + " · " + pad.name);
+            m.setTitle(label);
+            m.setType("u-d-hkdm-helipad");
+            m.setMetaBoolean("adapt_marker_icon", false);
+            m.setIcon(heliIcon);
+            m.setShowLabel(false);
+            m.setClickable(true);
+            m.setMetaBoolean("ignoreMenu", true);
+            m.setMetaBoolean("nevercot", true);
+            m.setMetaBoolean("archive", false);
+            m.setMetaBoolean("movable", false);
+            m.setMetaString(META_KIND, KIND_HELIPAD);
+            m.setMetaString(META_TARGET_UID, pad.uid);
+            helipadGroup.addItem(m);
+        }
+        helipadGroup.setVisible(showHelipads);
+    }
+
+    private void rebuildPowerLinesLayer() {
+        if (disposed || currentSnapshot == null) return;
+        powerLineGroup.clearItems();
+        if (!showPowerGrid) return;
+
+        for (PowerLineItem line : currentSnapshot.powerLines) {
+            if (line.points.size() < 2) continue;
+            try {
+                DrawingShape poly = new DrawingShape(mapView, powerLineGroup, line.uid);
+                poly.setTitle(line.getDisplayTitle());
+                poly.setClosed(false);
+                GeoPointMetaData[] pts = new GeoPointMetaData[line.points.size()];
+                for (int i = 0; i < line.points.size(); i++) {
+                    LatLon ll = line.points.get(i);
+                    pts[i] = GeoPointMetaData.wrap(new GeoPoint(ll.lat, ll.lon));
+                }
+                poly.setPoints(pts);
+                int strokeColor;
+                double strokeWidth;
+                if (line.tier == PowerLineItem.VoltageTier.ULTRA_HIGH_400KV) {
+                    strokeColor = 0xFFFF5722; // 400 kV deep orange-red
+                    strokeWidth = 3.2;
+                } else if (line.tier == PowerLineItem.VoltageTier.HIGH_132KV) {
+                    strokeColor = 0xFFFF9800; // 132 kV orange
+                    strokeWidth = 2.4;
+                } else {
+                    strokeColor = 0xFFFACC15; // lower / minor yellow
+                    strokeWidth = 1.7;
+                }
+                poly.setStrokeColor(strokeColor);
+                poly.setStrokeWeight(strokeWidth);
+                poly.setMovable(false);
+                poly.setEditable(false);
+                poly.setMetaBoolean("archive", false);
+                poly.setMetaBoolean("labels_on", false);
+                poly.setMetaString(META_KIND, KIND_POWER_LINE);
+                poly.setMetaString(META_TARGET_UID, line.uid);
+                powerLineGroup.addItem(poly);
+            } catch (Exception e) {
+                Log.w(TAG, "Error rendering power line " + line.uid + ": " + e.getMessage());
+            }
+        }
+        powerLineGroup.setVisible(showPowerGrid);
+    }
+
+    private void rebuildVisibleTowers() {
+        if (disposed || currentSnapshot == null) return;
+        powerTowerGroup.clearItems();
+        if (!showPowerGrid) return;
+
+        double mpp = mapView.getMapResolution();
+        if (mpp > TOWER_MAX_RESOLUTION_MPP) {
+            // Zoomed out beyond district scale — lines show the full network cleanly
+            return;
+        }
+
+        GeoBounds bounds = mapView.getBounds();
+        if (bounds == null) return;
+        double north = bounds.getNorth();
+        double south = bounds.getSouth();
+        double east = bounds.getEast();
+        double west = bounds.getWest();
+
+        com.atakmap.coremap.maps.assets.Icon towerIcon = iconFactory.getTowerIcon(false);
+        int added = 0;
+        for (PowerTowerItem tower : currentSnapshot.powerTowers) {
+            if (tower.lat >= south && tower.lat <= north && tower.lon >= west && tower.lon <= east) {
+                Marker m = new Marker(new GeoPoint(tower.lat, tower.lon), tower.uid);
+                m.setTitle(tower.getDisplayTitle());
+                m.setType("u-d-hkdm-tower");
+                m.setMetaBoolean("adapt_marker_icon", false);
+                m.setIcon(towerIcon);
+                m.setShowLabel(false);
+                m.setClickable(true);
+                m.setMetaBoolean("ignoreMenu", true);
+                m.setMetaBoolean("nevercot", true);
+                m.setMetaBoolean("archive", false);
+                m.setMetaBoolean("movable", false);
+                m.setMetaString(META_KIND, KIND_POWER_TOWER);
+                m.setMetaString(META_TARGET_UID, tower.uid);
+                powerTowerGroup.addItem(m);
+                added++;
+                if (added >= MAX_VISIBLE_TOWERS) break;
+            }
+        }
+        powerTowerGroup.setVisible(showPowerGrid);
+    }
+
+    private void rebuildParaglidingLayer() {
+        if (disposed || currentSnapshot == null) return;
+        paraglidingGroup.clearItems();
+        if (!showParagliding) return;
+
+        Set<String> armed = geoFenceController != null
+                ? geoFenceController.getArmedUids()
+                : java.util.Collections.emptySet();
+
+        for (ParaglidingArea area : currentSnapshot.paraglidingAreas) {
+            if (area.vertices.size() < 3) continue;
+            boolean isArmed = armed.contains(area.uid);
+            try {
+                DrawingShape shape = new DrawingShape(mapView, paraglidingGroup, area.uid);
+                shape.setTitle(area.getDisplayName() + " (" + area.operatingAltitude + ")");
+                shape.setClosed(true);
+                GeoPointMetaData[] pts = new GeoPointMetaData[area.vertices.size()];
+                for (int i = 0; i < area.vertices.size(); i++) {
+                    LatLon ll = area.vertices.get(i);
+                    pts[i] = GeoPointMetaData.wrap(new GeoPoint(ll.lat, ll.lon));
+                }
+                shape.setPoints(pts);
+                shape.setStrokeColor(isArmed ? 0xFFFACC15 : 0xFF00E5FF);
+                shape.setFillColor(isArmed ? 0x4DF97316 : 0x3800BCD4);
+                shape.setStrokeWeight(isArmed ? 3.5 : 2.4);
+                shape.setMovable(false);
+                shape.setEditable(false);
+                shape.setMetaBoolean("archive", false);
+                shape.setMetaBoolean("labels_on", false);
+                shape.setMetaString(META_KIND, KIND_PARAGLIDING);
+                shape.setMetaString(META_TARGET_UID, area.uid);
+                paraglidingGroup.addItem(shape);
+                geofenceableShapesByUid.put(area.uid, shape);
+
+                Marker badge = new Marker(
+                        new GeoPoint(area.center.lat, area.center.lon),
+                        area.uid + "-badge");
+                badge.setTitle(area.nameEn + " · " + area.operatingAltitude);
+                badge.setType("u-d-hkdm-paragliding");
+                badge.setMetaBoolean("adapt_marker_icon", false);
+                badge.setIcon(iconFactory.getParaglidingBadgeIcon(area.operatingAltitude, isArmed));
+                badge.setShowLabel(true);
+                badge.setClickable(true);
+                badge.setMetaBoolean("ignoreMenu", true);
+                badge.setMetaBoolean("nevercot", true);
+                badge.setMetaBoolean("archive", false);
+                badge.setMetaBoolean("movable", false);
+                badge.setMetaString(META_KIND, KIND_PARAGLIDING);
+                badge.setMetaString(META_TARGET_UID, area.uid);
+                paraglidingGroup.addItem(badge);
+            } catch (Exception e) {
+                Log.w(TAG, "Error rendering Paragliding area " + area.nameEn, e);
+            }
+        }
+        paraglidingGroup.setVisible(showParagliding);
+    }
+
+    private void updateArmedStyles(Set<String> armedUids) {
+        if (disposed) return;
+        for (Map.Entry<String, Shape> entry : geofenceableShapesByUid.entrySet()) {
+            String uid = entry.getKey();
+            Shape shape = entry.getValue();
+            boolean isArmed = armedUids.contains(uid);
+            if (RfzZone.PROHIBITION_UID.equals(uid)) {
+                shape.setStrokeColor(isArmed ? 0xFFFACC15 : 0xFFFF1744);
+                shape.setFillColor(isArmed ? 0x66DC2626 : 0x4AD50000);
+                shape.setStrokeWeight(isArmed ? 4.5 : 3.2);
+                if (prohibitionCenterMarker != null) {
+                    prohibitionCenterMarker.setIcon(iconFactory.getProhibitionCenterIcon(isArmed));
+                }
+            } else if (uid.startsWith("hkdm-pg-")) {
+                shape.setStrokeColor(isArmed ? 0xFFFACC15 : 0xFF00E5FF);
+                shape.setFillColor(isArmed ? 0x4DF97316 : 0x3800BCD4);
+                shape.setStrokeWeight(isArmed ? 3.5 : 2.4);
+            } else {
+                shape.setStrokeColor(isArmed ? 0xFFFACC15 : 0xFFE53935);
+                shape.setFillColor(isArmed ? 0x55F97316 : 0x38E53935);
+                shape.setStrokeWeight(isArmed ? 3.5 : 1.8);
+            }
+        }
+    }
+
+    public void dispose() {
+        disposed = true;
+        mainHandler.removeCallbacksAndMessages(null);
+        if (geoFenceController != null) {
+            geoFenceController.removeListener(fenceStateListener);
+        }
+        mapView.removeOnMapMovedListener(mapMovedListener);
+        mapView.getMapEventDispatcher().removeMapEventListener(MapEvent.ITEM_CLICK, itemClickListener);
+        mapView.getMapOverlayManager().removeOverlay(mapOverlay);
+        rootGroup.clearItems();
+        mapView.getRootGroup().removeGroup(rootGroup);
+        rfzShapesByUid.clear();
+        geofenceableShapesByUid.clear();
+    }
+}

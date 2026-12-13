@@ -1,0 +1,24 @@
+# Local machine SDK / TAK repo credentials & symlinks
+local.properties
+*.keystore
+android_keystore
+*.jks
+
+# Gradle / Android build outputs
+.gradle/
+.takdev/
+build/
+app/build/
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# IDE / OS / Python caches
+.idea/
+*.iml
+.DS_Store
+__pycache__/
+*.pyc
+.venv/

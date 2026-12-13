@@ -1,0 +1,174 @@
+package com.atakmap.android.hkdronemap.plugin;
+
+import com.atakmap.android.hkdronemap.plugin.data.CadRfzParser;
+import com.atakmap.android.hkdronemap.plugin.data.HelipadKmlParser;
+import com.atakmap.android.hkdronemap.plugin.data.HkoSunriseSunsetParser;
+import com.atakmap.android.hkdronemap.plugin.data.ParaglidingParser;
+import com.atakmap.android.hkdronemap.plugin.data.PolygonSimplifier;
+import com.atakmap.android.hkdronemap.plugin.data.PowerGridParser;
+import com.atakmap.android.hkdronemap.plugin.model.DaylightStatus;
+import com.atakmap.android.hkdronemap.plugin.model.HelipadItem;
+import com.atakmap.android.hkdronemap.plugin.model.LatLon;
+import com.atakmap.android.hkdronemap.plugin.model.ParaglidingArea;
+import com.atakmap.android.hkdronemap.plugin.model.PowerLineItem;
+import com.atakmap.android.hkdronemap.plugin.model.RfzZone;
+
+import org.junit.Test;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+public class HkDroneParsersAndDaylightTest {
+
+    private static File assetFile(String name) {
+        File f = new File("src/main/assets/" + name);
+        if (!f.isFile()) {
+            f = new File("app/src/main/assets/" + name);
+        }
+        assertTrue("Asset missing: " + f.getAbsolutePath(), f.isFile());
+        return f;
+    }
+
+    @Test
+    public void testCadRfzSeedAndProhibitionCircle() throws Exception {
+        String json = new String(Files.readAllBytes(assetFile("cad_rfz_seed.json").toPath()), StandardCharsets.UTF_8);
+        List<RfzZone> zones = CadRfzParser.parse(json);
+
+        // Must have Prohibition Flight Area circle + ~294 CAD RFZ polygons
+        assertTrue("Expected > 200 RFZ zones, got " + zones.size(), zones.size() > 200);
+
+        RfzZone prohib = zones.get(0);
+        assertEquals(RfzZone.PROHIBITION_UID, prohib.uid);
+        assertTrue(prohib.isProhibitionCircle());
+        assertEquals(22.3133, prohib.center.lat, 1e-6);
+        assertEquals(114.0433, prohib.center.lon, 1e-6);
+        assertEquals(2500.0, prohib.radiusMeters, 1e-3);
+
+        // Verify every CAD RFZ polygon has >= 3 clean vertices
+        for (int i = 1; i < zones.size(); i++) {
+            RfzZone z = zones.get(i);
+            assertFalse(z.isProhibitionCircle());
+            assertTrue("Polygon " + z.name + " has < 3 vertices", z.vertices.size() >= 3);
+            assertNotNull(z.uid);
+        }
+    }
+
+    @Test
+    public void testHelipadsKmlParsing() throws Exception {
+        try (FileInputStream fis = new FileInputStream(assetFile("helipads.kml"))) {
+            List<HelipadItem> pads = HelipadKmlParser.parse(fis);
+            assertEquals("Expected all 142 HK helipads from Helipads.kml", 142, pads.size());
+
+            HelipadItem first = pads.get(0);
+            assertEquals("Black Point Power Station Helipad", first.name);
+            assertEquals("CP16", first.localCode);
+            assertEquals(22.41326, first.lat, 1e-4);
+            assertEquals(113.908782, first.lon, 1e-4);
+
+            HelipadItem second = pads.get(1);
+            assertEquals("Black Point Radar Station Heliport", second.name);
+            assertTrue(second.hasElevation());
+            assertEquals(404, second.elevationFt);
+        }
+    }
+
+    @Test
+    public void testPowerGridParsing() throws Exception {
+        String json = new String(Files.readAllBytes(assetFile("hk_power_grid.json").toPath()), StandardCharsets.UTF_8);
+        PowerGridParser.PowerGridData grid = PowerGridParser.parse(json);
+
+        assertTrue("Expected > 200 HK overhead lines, got " + grid.lines.size(), grid.lines.size() > 200);
+        assertTrue("Expected > 1000 HK electrical towers, got " + grid.towers.size(), grid.towers.size() > 1000);
+
+        assertEquals(400, PowerGridParser.parseMaxVoltageKv("132000;400000"));
+        assertEquals(132, PowerGridParser.parseMaxVoltageKv("132000"));
+        assertEquals(0, PowerGridParser.parseMaxVoltageKv(""));
+
+        boolean saw400kv = false;
+        for (PowerLineItem l : grid.lines) {
+            if (l.tier == PowerLineItem.VoltageTier.ULTRA_HIGH_400KV) saw400kv = true;
+            assertTrue(l.points.size() >= 2);
+        }
+        assertTrue("Expected 400kV lines in HK transmission grid", saw400kv);
+    }
+
+    @Test
+    public void testParaglidingSeedParsing() throws Exception {
+        String json = new String(Files.readAllBytes(assetFile("cad_paragliding_seed.json").toPath()), StandardCharsets.UTF_8);
+        List<ParaglidingArea> areas = ParaglidingParser.parse(json);
+
+        assertEquals("Expected all 8 CAD Paragliding Areas", 8, areas.size());
+        for (ParaglidingArea area : areas) {
+            assertTrue("Expected >= 4 vertices for " + area.nameEn, area.vertices.size() >= 4);
+            assertFalse(area.operatingAltitude.isEmpty());
+        }
+        assertEquals("Long Ke Wan", areas.get(0).nameEn);
+        assertEquals("SFC - 2000 ft AMSL", areas.get(0).operatingAltitude);
+    }
+
+    @Test
+    public void testHkoSunriseSunsetAndDaylightThresholds() throws Exception {
+        String sample = "{\"fields\":[\"YYYY-MM-DD\",\"RISE\",\"TRAN.\",\"SET\"],"
+                + "\"data\":[[\"2026-12-13\",\"06:54\",\"12:17\",\"17:41\"]]}";
+        DaylightStatus status = HkoSunriseSunsetParser.parse(sample);
+
+        assertEquals("2026-12-13", status.dateStr);
+        assertEquals("06:54", status.getSunriseText());
+        assertEquals("17:41", status.getSunsetText());
+        assertEquals("06:24 – 18:11 HKT", status.getLegalWindowText());
+
+        // 06:23 HKT = 31 mins before sunrise -> YELLOW WARNING
+        DaylightStatus.Evaluation eBefore31 = status.evaluateAtMinutes(6 * 60 + 23);
+        assertEquals(DaylightStatus.LightState.YELLOW_NIGHT_WARNING, eBefore31.state);
+
+        // 06:24 HKT = exactly 30 mins before sunrise -> GREENLIGHT (twilight buffer)
+        DaylightStatus.Evaluation eBefore30 = status.evaluateAtMinutes(6 * 60 + 24);
+        assertEquals(DaylightStatus.LightState.GREEN_DAYLIGHT, eBefore30.state);
+        assertTrue(eBefore30.inTwilightBuffer);
+
+        // 12:15 HKT = midday -> GREENLIGHT
+        DaylightStatus.Evaluation eNoon = status.evaluateAtMinutes(12 * 60 + 15);
+        assertEquals(DaylightStatus.LightState.GREEN_DAYLIGHT, eNoon.state);
+        assertFalse(eNoon.inTwilightBuffer);
+
+        // 18:11 HKT = exactly 30 mins after sunset -> GREENLIGHT (twilight buffer)
+        DaylightStatus.Evaluation eAfter30 = status.evaluateAtMinutes(18 * 60 + 11);
+        assertEquals(DaylightStatus.LightState.GREEN_DAYLIGHT, eAfter30.state);
+        assertTrue(eAfter30.inTwilightBuffer);
+
+        // 18:12 HKT = 31 mins after sunset -> YELLOW WARNING
+        DaylightStatus.Evaluation eAfter31 = status.evaluateAtMinutes(18 * 60 + 12);
+        assertEquals(DaylightStatus.LightState.YELLOW_NIGHT_WARNING, eAfter31.state);
+
+        // Offline NOAA fallback for 2026-12-13 should be within 5 minutes of HKO 06:54 / 17:41
+        DaylightStatus fallback = DaylightStatus.computeOfflineHongKongFallback(2026, 12, 13);
+        assertTrue("Fallback sunrise off: " + fallback.getSunriseText(),
+                Math.abs(fallback.sunriseMinutes - status.sunriseMinutes) <= 5);
+        assertTrue("Fallback sunset off: " + fallback.getSunsetText(),
+                Math.abs(fallback.sunsetMinutes - status.sunsetMinutes) <= 5);
+    }
+
+    @Test
+    public void testPolygonSimplifierReducesDenseRing() {
+        List<LatLon> circle = new ArrayList<>();
+        for (int i = 0; i < 400; i++) {
+            double ang = 2.0 * Math.PI * i / 400.0;
+            circle.add(new LatLon(22.3 + 0.01 * Math.sin(ang), 114.1 + 0.01 * Math.cos(ang)));
+        }
+        circle.add(circle.get(0)); // duplicate closing vertex
+
+        List<LatLon> simplified = PolygonSimplifier.cleanAndSimplifyRing(circle, 0.00014, 80);
+        assertTrue("Expected < 100 vertices after simplification, got " + simplified.size(),
+                simplified.size() < 100);
+        assertTrue("Expected >= 12 vertices to preserve circle shape", simplified.size() >= 12);
+    }
+}

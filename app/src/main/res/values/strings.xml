@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App -->
+    <string name="app_name">HK Drone Map</string>
+    <!-- description -->
+    <string name="app_desc">HK Drone Map plugin for ATAK-CIV 5.7.0</string>
+
+
+
+
+</resources>

@@ -1,0 +1,76 @@
+name: Daily Update HK Drone Map Databases
+
+on:
+  schedule:
+    # Runs daily at 00:15 HKT (16:15 UTC)
+    - cron: "15 16 * * *"
+  workflow_dispatch:
+    inputs:
+      refresh_power_grid:
+        description: "Also refresh HK overhead power grid from Overpass"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+permissions:
+  contents: write
+
+jobs:
+  update-databases:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Refresh CAD RFZ & Paragliding databases
+        run: |
+          python3 scripts/fetch_assets.py rfz
+          python3 scripts/fetch_assets.py paragliding
+
+      - name: Optional refresh of HK Power Grid (Overpass)
+        if: ${{ github.event.inputs.refresh_power_grid == 'true' }}
+        continue-on-error: true
+        run: |
+          python3 scripts/fetch_assets.py power
+
+      - name: Validate JSON & KML assets
+        run: |
+          python3 - <<'PY'
+          import json, xml.etree.ElementTree as ET, pathlib
+          assets = pathlib.Path("app/src/main/assets")
+          rfz = json.loads((assets / "cad_rfz_seed.json").read_text(encoding="utf-8"))
+          pg = json.loads((assets / "cad_paragliding_seed.json").read_text(encoding="utf-8"))
+          grid = json.loads((assets / "hk_power_grid.json").read_text(encoding="utf-8"))
+          kml = ET.parse(assets / "helipads.kml")
+          rfz_n = len(rfz.get("data", {}).get("rfzFeatures", []))
+          pg_n = len(pg.get("features", []))
+          lines_n = len(grid.get("lines", []))
+          towers_n = len(grid.get("towers", []))
+          heli_n = len(kml.findall(".//{http://www.opengis.net/kml/2.2}Placemark"))
+          print(f"Validated assets: RFZ={rfz_n}, Paragliding={pg_n}, Helipads={heli_n}, Lines={lines_n}, Towers={towers_n}")
+          assert rfz_n > 100, f"Unexpected RFZ count: {rfz_n}"
+          assert pg_n >= 8, f"Unexpected Paragliding count: {pg_n}"
+          assert heli_n >= 100, f"Unexpected Helipad count: {heli_n}"
+          assert lines_n > 150 and towers_n > 500, "Unexpected Power Grid counts"
+          PY
+
+      - name: Commit updated databases if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/src/main/assets/cad_rfz_seed.json app/src/main/assets/cad_paragliding_seed.json app/src/main/assets/hk_power_grid.json
+          if git diff --cached --quiet; then
+            echo "No database changes to commit."
+          else
+            DATE_HKT="$(TZ=Asia/Hong_Kong date +%Y-%m-%d)"
+            git commit -m "chore(data): daily CAD RFZ & Paragliding database update (${DATE_HKT} HKT)"
+            git push
+          fi

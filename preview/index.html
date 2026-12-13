@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HK Drone Map — ATAK-CIV 5.7.0 Plugin Preview</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Left / Main ATAK-style Tactical Map Canvas -->
+    <div id="map-wrap">
+      <div id="map"></div>
+
+      <!-- Top-Left ATAK Toolbar Simulation -->
+      <div class="atak-topbar">
+        <div class="atak-brand">
+          <span class="atak-dot"></span>
+          <span>ATAK-CIV 5.7.0 · <strong>HK Drone Map</strong> Preview</span>
+        </div>
+        <div class="basemap-switcher">
+          <button class="bm-btn active" data-bm="dark">Tactical Dark</button>
+          <button class="bm-btn" data-bm="satellite">Satellite</button>
+          <button class="bm-btn" data-bm="osm">HK Topo</button>
+        </div>
+      </div>
+
+      <!-- Floating Geofence Breach Alert Banner (appears when simulated drone enters an armed geofence) -->
+      <div id="breach-banner" class="breach-banner hidden">
+        <div class="breach-title">⚠ ATAK GEOFENCE BREACH ALERT</div>
+        <div id="breach-detail" class="breach-detail"></div>
+      </div>
+
+      <!-- Bottom-Left Coordinates & Legend Bar -->
+      <div class="map-hud">
+        <span id="hud-coords">22.3133° N, 114.0433° E</span>
+        <span class="hud-sep">|</span>
+        <span id="hud-zoom">Zoom 11</span>
+        <span class="hud-sep">|</span>
+        <span id="hud-towers">Zoom ≥ 14 to display electrical cable towers</span>
+      </div>
+    </div>
+
+    <!-- Right ATAK Side Pane Mirror -->
+    <aside id="atak-pane">
+      <!-- 1. PINNED TOP BANNER: HKO Sunrise / Sunset Daylight Flight Status -->
+      <section id="daylight-banner" class="daylight-banner green">
+        <div class="daylight-header">
+          <span id="daylight-dot" class="status-dot green"></span>
+          <span id="daylight-headline" class="daylight-headline">GREENLIGHT · DAYLIGHT FLYING HOURS</span>
+          <span id="daylight-clock" class="daylight-clock">--:-- HKT</span>
+        </div>
+        <div id="daylight-sun-times" class="daylight-sun-times">
+          HKO Sunrise --:-- · Sunset --:-- · Window --:-- – --:-- HKT
+        </div>
+        <div id="daylight-detail" class="daylight-detail">
+          Loading Hong Kong Observatory sunrise/sunset data...
+        </div>
+
+        <!-- Browser Preview Bonus: Time-of-Day Simulator -->
+        <div class="time-sim-box">
+          <div class="time-sim-row">
+            <label for="time-sim-slider">Time Simulator (Test Green/Yellow):</label>
+            <button id="btn-time-live" class="mini-btn active">Live HKT</button>
+          </div>
+          <input id="time-sim-slider" type="range" min="0" max="1439" value="600" />
+          <div class="time-sim-presets">
+            <button class="mini-btn preset-time" data-min="360">06:00 (Night)</button>
+            <button class="mini-btn preset-time" data-min="395">06:35 (Dawn OK)</button>
+            <button class="mini-btn preset-time" data-min="720">12:00 (Day)</button>
+            <button class="mini-btn preset-time" data-min="1110">18:30 (Night)</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="pane-scroll">
+        <!-- 2. Sync Status Bar -->
+        <section class="card sync-card">
+          <div class="sync-info">
+            <div class="section-label">HK DRONE MAP · CAD / HKO</div>
+            <div id="sync-status-text" class="sync-status">Syncing live CAD RFZ &amp; HKO...</div>
+          </div>
+          <div class="sync-actions">
+            <button id="btn-hk-view" class="btn neutral">HK View</button>
+            <button id="btn-refresh" class="btn primary">Refresh</button>
+          </div>
+        </section>
+
+        <!-- 3. Map Layer Toggles Card -->
+        <section class="card">
+          <div class="section-label accent">MAP LAYERS</div>
+
+          <!-- Toggle 1: RFZ + Prohibition 2.5km -->
+          <label class="toggle-row">
+            <span class="swatch rfz"></span>
+            <span class="toggle-meta">
+              <span class="toggle-title">CAD RFZ &amp; Prohibition Area (2.5 km)</span>
+              <span id="rfz-count-text" class="toggle-sub">Loading daily CAD RFZ + 22.3133°N, 114.0433°E (2.5 km)...</span>
+            </span>
+            <input id="toggle-rfz" type="checkbox" checked />
+          </label>
+
+          <div class="divider"></div>
+
+          <!-- Toggle 2: HK Helipads -->
+          <label class="toggle-row">
+            <span class="swatch heli"></span>
+            <span class="toggle-meta">
+              <span class="toggle-title">HK Helipads</span>
+              <span id="helipad-count-text" class="toggle-sub">Loading bundled Helipads.kml...</span>
+            </span>
+            <input id="toggle-helipads" type="checkbox" />
+          </label>
+
+          <div class="divider"></div>
+
+          <!-- Toggle 3: Overhead Cables & Electrical Cable Towers -->
+          <label class="toggle-row">
+            <span class="swatch power"></span>
+            <span class="toggle-meta">
+              <span class="toggle-title">Overhead Cables &amp; Cable Towers</span>
+              <span id="power-count-text" class="toggle-sub">Loading HK overhead power grid...</span>
+            </span>
+            <input id="toggle-power" type="checkbox" />
+          </label>
+
+          <div class="divider"></div>
+
+          <!-- Toggle 4: CAD Paragliding Areas -->
+          <label class="toggle-row">
+            <span class="swatch pg"></span>
+            <span class="toggle-meta">
+              <span class="toggle-title">CAD Paragliding Areas</span>
+              <span id="paragliding-count-text" class="toggle-sub">Loading CAD CSDI WFS boundaries...</span>
+            </span>
+            <input id="toggle-paragliding" type="checkbox" />
+          </label>
+        </section>
+
+        <!-- 4. Direct Native ATAK Geofence Controls -->
+        <section class="card">
+          <div class="card-header-row">
+            <span class="section-label yellow">RFZ DIRECT GEOFENCE (ATAK NATIVE)</span>
+            <span id="geofence-armed-badge" class="armed-badge">0 armed</span>
+          </div>
+          <p class="hint">
+            Convert CAD RFZs or the 2.5 km Prohibition Area directly into active Entry Geofences. Drag the simulated drone marker to test live breach alerts.
+          </p>
+          <div class="btn-grid">
+            <button id="btn-arm-prohibition" class="btn danger">Arm 2.5km Prohibition</button>
+            <button id="btn-arm-nearby" class="btn primary">Arm Nearby (5 km)</button>
+            <button id="btn-arm-all" class="btn neutral">Arm All RFZs</button>
+            <button id="btn-disarm-all" class="btn neutral muted">Disarm All</button>
+          </div>
+          <div class="drone-sim-row btn-grid">
+            <button id="btn-toggle-drone" class="btn primary">
+              Deploy Test UAS
+            </button>
+            <button id="btn-test-breach" class="btn danger">
+              Test Breach Alert
+            </button>
+          </div>
+        </section>
+
+        <!-- 5. Feature Inspector Card -->
+        <section class="card">
+          <div id="inspector-category" class="section-label accent">FEATURE INSPECTOR</div>
+          <div id="inspector-title" class="inspector-title">
+            Click any RFZ, Prohibition Area, Helipad, Power Line, Tower, or Paragliding Area
+          </div>
+          <div id="inspector-details" class="inspector-details">
+            Quick-jump: click "Prohibition 2.5km" below to inspect and arm 22.3133° N, 114.0433° E (radius 2.5 km).
+          </div>
+          <div class="inspector-actions">
+            <button id="btn-inspector-zoom" class="btn neutral">Prohibition 2.5km</button>
+            <button id="btn-inspector-geofence" class="btn primary hidden">Make Geofence</button>
+          </div>
+        </section>
+
+        <!-- 6. Quick Search -->
+        <section class="card">
+          <div class="section-label">QUICK SEARCH (RFZ · HELIPADS · PARAGLIDING)</div>
+          <input id="search-input" class="search-input" type="text"
+                 placeholder="Search e.g. Prohibition, Victoria Harbour, HK18, Ma On Shan..." />
+          <div id="search-results" class="search-results"></div>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
