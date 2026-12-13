@@ -270,7 +270,7 @@ public final class HkDronePaneController {
             helipadCountText.setText(String.format(Locale.US,
                     "%d HK Helipads (Helipads.kml · zoom > 14)", snapshot.helipads.size()));
             powerCountText.setText(String.format(Locale.US,
-                    "%d overhead lines · %d cable towers (zoom > 17)",
+                    "%d cables · %d towers (zoom > 17)",
                     snapshot.powerLines.size(), snapshot.powerTowers.size()));
             paraglidingCountText.setText(String.format(Locale.US,
                     "%d CAD Paragliding Areas (%s)",

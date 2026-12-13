@@ -106,6 +106,7 @@ public class HkDroneMapPlugin implements IPlugin {
         repository.addDaylightTickListener(tickListener);
         repository.addAdsbListener(adsbListener);
         repository.start();
+        repository.setAdsbPollingEnabled(true);
         Log.i(TAG, "HK Drone Map plugin started");
     }
 

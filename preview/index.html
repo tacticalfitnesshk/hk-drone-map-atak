@@ -39,7 +39,7 @@
         <span class="hud-sep">|</span>
         <span id="hud-zoom">Zoom 11</span>
         <span class="hud-sep">|</span>
-        <span id="hud-towers">Helipads: zoom &gt; 14 · Towers: zoom &gt; 17</span>
+        <span id="hud-towers">Helipads: zoom &gt; 14 · Cables &amp; Towers: zoom &gt; 17</span>
       </div>
     </div>
 
@@ -125,7 +125,7 @@
               <span class="toggle-title">HK Helipads</span>
               <span id="helipad-count-text" class="toggle-sub">Loading bundled Helipads.kml...</span>
             </span>
-            <input id="toggle-helipads" type="checkbox" />
+            <input id="toggle-helipads" type="checkbox" checked />
           </label>
 
           <div class="divider"></div>
@@ -135,9 +135,9 @@
             <span class="swatch power"></span>
             <span class="toggle-meta">
               <span class="toggle-title">Overhead Cables &amp; Cable Towers</span>
-              <span id="power-count-text" class="toggle-sub">Loading HK overhead power grid...</span>
+              <span id="power-count-text" class="toggle-sub">Loading HK overhead power grid (zoom &gt; 17)...</span>
             </span>
-            <input id="toggle-power" type="checkbox" />
+            <input id="toggle-power" type="checkbox" checked />
           </label>
 
           <div class="divider"></div>
@@ -149,7 +149,7 @@
               <span class="toggle-title">CAD Paragliding Areas</span>
               <span id="paragliding-count-text" class="toggle-sub">Loading CAD CSDI WFS boundaries...</span>
             </span>
-            <input id="toggle-paragliding" type="checkbox" />
+            <input id="toggle-paragliding" type="checkbox" checked />
           </label>
 
           <div class="divider"></div>
@@ -159,12 +159,12 @@
             <span class="swatch adsb"></span>
             <span class="toggle-meta">
               <span class="toggle-title">Live ADS-B Traffic (30 nm HK)</span>
-              <span id="adsb-count-text" class="toggle-sub">airplanes.live API · 30 nm radius · 10s refresh</span>
+              <span id="adsb-count-text" class="toggle-sub">Fetching live ADS-B (30 nm HK)...</span>
             </span>
-            <input id="toggle-adsb" type="checkbox" />
+            <input id="toggle-adsb" type="checkbox" checked />
           </label>
 
-          <div id="adsb-key-row" class="adsb-key-row hidden">
+          <div id="adsb-key-row" class="adsb-key-row">
             <input id="adsb-api-key-input" class="search-input" type="password"
                    placeholder="airplanes.live X-API-Key (optional)" />
             <button id="btn-save-adsb-key" class="btn primary">Save</button>

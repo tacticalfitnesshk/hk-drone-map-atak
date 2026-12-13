@@ -48,13 +48,13 @@
     });
   });
 
-  // --- Layer Groups ---
+  // --- Layer Groups (all map layers enabled by default) ---
   const rfzLayerGroup = L.layerGroup().addTo(map);
-  const helipadLayerGroup = L.layerGroup();
+  const helipadLayerGroup = L.layerGroup().addTo(map);
   const powerLineGroup = L.layerGroup();
   const powerTowerGroup = L.layerGroup();
-  const paraglidingLayerGroup = L.layerGroup();
-  const adsbLayerGroup = L.layerGroup();
+  const paraglidingLayerGroup = L.layerGroup().addTo(map);
+  const adsbLayerGroup = L.layerGroup().addTo(map);
 
   // --- State ---
   const state = {
@@ -523,22 +523,29 @@
     });
 
     document.getElementById('power-count-text').textContent =
-      `${state.powerLines.length} overhead lines · ${state.powerTowers.length} cable towers`;
+      `${state.powerLines.length} cables · ${state.powerTowers.length} towers (zoom > 17)`;
     refreshVisibleTowers();
   }
 
   function refreshVisibleTowers() {
     powerTowerGroup.clearLayers();
     const hudTowers = document.getElementById('hud-towers');
-    if (!document.getElementById('toggle-power').checked) {
-      hudTowers.textContent = 'Power Grid layer OFF';
+    const powerOn = document.getElementById('toggle-power').checked;
+    if (!powerOn) {
+      if (map.hasLayer(powerLineGroup)) map.removeLayer(powerLineGroup);
+      if (map.hasLayer(powerTowerGroup)) map.removeLayer(powerTowerGroup);
+      hudTowers.textContent = 'Helipads: zoom > 14 · Power Grid OFF';
       return;
     }
     const z = map.getZoom();
     if (z <= 17) {
-      hudTowers.textContent = `Lines visible · Zoom > 17 for ${state.powerTowers.length} towers`;
+      if (map.hasLayer(powerLineGroup)) map.removeLayer(powerLineGroup);
+      if (map.hasLayer(powerTowerGroup)) map.removeLayer(powerTowerGroup);
+      hudTowers.textContent = 'Helipads: zoom > 14 · Cables & Towers: zoom > 17';
       return;
     }
+    if (!map.hasLayer(powerLineGroup)) powerLineGroup.addTo(map);
+    if (!map.hasLayer(powerTowerGroup)) powerTowerGroup.addTo(map);
     const bounds = map.getBounds();
     const towerIcon = L.divIcon({
       className: '',
@@ -804,16 +811,8 @@
       helipadLayerGroup.clearLayers();
     }
   });
-  document.getElementById('toggle-power').addEventListener('change', (e) => {
-    if (e.target.checked) {
-      powerLineGroup.addTo(map);
-      powerTowerGroup.addTo(map);
-      refreshVisibleTowers();
-    } else {
-      map.removeLayer(powerLineGroup);
-      map.removeLayer(powerTowerGroup);
-      refreshVisibleTowers();
-    }
+  document.getElementById('toggle-power').addEventListener('change', () => {
+    refreshVisibleTowers();
   });
   document.getElementById('toggle-paragliding').addEventListener('change', (e) => {
     if (e.target.checked) paraglidingLayerGroup.addTo(map);
@@ -988,4 +987,8 @@
   }, 30000);
 
   loadAllData(false);
+  if (document.getElementById('toggle-adsb').checked) {
+    refreshAdsb();
+    state.adsbTimer = setInterval(refreshAdsb, 10000);
+  }
 })();

@@ -88,14 +88,14 @@ public final class HkDroneMapController {
     private DroneMapSnapshot currentSnapshot;
     private AdsbSnapshot currentAdsbSnapshot;
     private boolean showRfz = true;
-    private boolean showHelipads = false;
-    private boolean showPowerGrid = false;
-    private boolean showParagliding = false;
-    private boolean showAdsb = false;
+    private boolean showHelipads = true;
+    private boolean showPowerGrid = true;
+    private boolean showParagliding = true;
+    private boolean showAdsb = true;
     private boolean disposed = false;
 
     private final Runnable refreshZoomDetailTask = () -> {
-        rebuildVisibleTowers();
+        updatePowerGridVisibilityForZoom();
         rebuildHelipadsLayer();
     };
 
@@ -143,8 +143,8 @@ public final class HkDroneMapController {
 
         this.rfzGroup.setVisible(showRfz);
         this.helipadGroup.setVisible(showHelipads);
-        this.powerLineGroup.setVisible(showPowerGrid);
-        this.powerTowerGroup.setVisible(showPowerGrid);
+        this.powerLineGroup.setVisible(false);
+        this.powerTowerGroup.setVisible(false);
         this.paraglidingGroup.setVisible(showParagliding);
         this.adsbGroup.setVisible(showAdsb);
 
@@ -173,7 +173,7 @@ public final class HkDroneMapController {
             rebuildRfzLayer();
             rebuildHelipadsLayer();
             rebuildPowerLinesLayer();
-            rebuildVisibleTowers();
+            updatePowerGridVisibilityForZoom();
             rebuildParaglidingLayer();
         });
     }
@@ -233,14 +233,14 @@ public final class HkDroneMapController {
         this.showPowerGrid = visible;
         mainHandler.post(() -> {
             if (disposed) return;
-            powerLineGroup.setVisible(visible);
-            powerTowerGroup.setVisible(visible);
             if (visible && currentSnapshot != null) {
                 if (powerLineGroup.getItemCount() == 0) {
                     rebuildPowerLinesLayer();
                 }
-                rebuildVisibleTowers();
+                updatePowerGridVisibilityForZoom();
             } else if (!visible) {
+                powerLineGroup.setVisible(false);
+                powerTowerGroup.setVisible(false);
                 powerTowerGroup.clearItems();
             }
         });
@@ -527,7 +527,19 @@ public final class HkDroneMapController {
                 Log.w(TAG, "Error rendering power line " + line.uid + ": " + e.getMessage());
             }
         }
-        powerLineGroup.setVisible(showPowerGrid);
+        powerLineGroup.setVisible(showPowerGrid && mapView.getMapResolution() <= TOWER_MAX_RESOLUTION_MPP);
+    }
+
+    private void updatePowerGridVisibilityForZoom() {
+        if (disposed) return;
+        boolean showDetail = showPowerGrid && mapView.getMapResolution() <= TOWER_MAX_RESOLUTION_MPP;
+        powerLineGroup.setVisible(showDetail);
+        if (!showDetail) {
+            powerTowerGroup.clearItems();
+            powerTowerGroup.setVisible(false);
+            return;
+        }
+        rebuildVisibleTowers();
     }
 
     private void rebuildVisibleTowers() {
@@ -537,7 +549,9 @@ public final class HkDroneMapController {
 
         double mpp = mapView.getMapResolution();
         if (mpp > TOWER_MAX_RESOLUTION_MPP) {
-            // Zoomed out beyond zoom level 17 — lines show the full network cleanly
+            // Zoomed out beyond zoom level 17 — hide both cables and towers
+            powerLineGroup.setVisible(false);
+            powerTowerGroup.setVisible(false);
             return;
         }
 

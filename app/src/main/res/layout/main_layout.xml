@@ -322,7 +322,7 @@
                         android:id="@+id/switch_helipads"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:checked="false" />
+                        android:checked="true" />
                 </LinearLayout>
 
                 <View
@@ -363,7 +363,7 @@
                             android:id="@+id/power_count_text"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="HK transmission lines &amp; pylons (towers at zoom &gt; 17)"
+                            android:text="HK overhead cables &amp; towers (zoom &gt; 17)"
                             android:textColor="@color/hkdm_text_secondary"
                             android:textSize="10sp" />
                     </LinearLayout>
@@ -372,7 +372,7 @@
                         android:id="@+id/switch_power"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:checked="false" />
+                        android:checked="true" />
                 </LinearLayout>
 
                 <View
@@ -422,7 +422,7 @@
                         android:id="@+id/switch_paragliding"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:checked="false" />
+                        android:checked="true" />
                 </LinearLayout>
 
                 <View
@@ -472,7 +472,7 @@
                         android:id="@+id/switch_adsb"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:checked="false" />
+                        android:checked="true" />
                 </LinearLayout>
 
                 <!-- Optional airplanes.live X-API-Key input (shown when ADS-B is enabled) -->
