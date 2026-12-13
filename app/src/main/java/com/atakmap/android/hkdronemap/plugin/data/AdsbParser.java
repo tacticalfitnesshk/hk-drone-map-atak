@@ -71,10 +71,22 @@ public final class AdsbParser {
             if (!onGround && "ground".equalsIgnoreCase(optCleanString(obj, "alt_geom"))) {
                 onGround = true;
             }
+            // Exclude ADS-B Category C surface vehicles & fixed ground obstructions (C0..C3)
+            if (!onGround && category.toUpperCase(java.util.Locale.US).startsWith("C")) {
+                onGround = true;
+            }
+            // Exclude explicit <= 0 ft pressure altitude at sea-level HKIA
+            if (!onGround && altFt != Integer.MIN_VALUE && altFt <= 0) {
+                onGround = true;
+            }
+            double gs = obj.optDouble("gs", Double.NaN);
+            // Exclude parked/taxiing targets with unknown altitude and surface ground speed (< 30 kt)
+            if (!onGround && altFt == Integer.MIN_VALUE && !Double.isNaN(gs) && gs < 30.0) {
+                onGround = true;
+            }
             // Do not display grounded aircraft on the drone map
             if (onGround) continue;
 
-            double gs = obj.optDouble("gs", Double.NaN);
             double track = obj.optDouble("track", Double.NaN);
             int baroRate = Integer.MIN_VALUE;
             if (obj.has("baro_rate") && !obj.isNull("baro_rate")) {

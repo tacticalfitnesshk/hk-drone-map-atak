@@ -786,17 +786,22 @@
 
       raw.forEach((a) => {
         if (a.lat == null || a.lon == null || !a.hex) return;
-        const onGround =
+        const cat = (a.category || '').toUpperCase();
+        const onGroundStr =
           String(a.alt_baro).toLowerCase() === 'ground' ||
           String(a.alt_geom).toLowerCase() === 'ground';
-        if (onGround) return;
         const altFt = typeof a.alt_baro === 'number'
           ? Math.round(a.alt_baro)
           : (typeof a.alt_geom === 'number' ? Math.round(a.alt_geom) : null);
+        const onGround =
+          onGroundStr ||
+          cat.startsWith('C') ||
+          (altFt != null && altFt <= 0) ||
+          (altFt == null && typeof a.gs === 'number' && a.gs < 30);
+        if (onGround) return;
         const isLow = altFt == null || altFt <= 3000;
         if (isLow) lowCount++;
         const tCode = (a.t || '').toUpperCase();
-        const cat = (a.category || '').toUpperCase();
         const callsign = (a.flight || '').trim().toUpperCase();
         const rawReg = (a.r || '').trim().toUpperCase();
         const hex = String(a.hex).trim().toUpperCase();

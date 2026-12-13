@@ -185,11 +185,15 @@ public class HkDroneParsersAndDaylightTest {
                 + "\"alt_baro\":1200,\"gs\":112.0,\"track\":210.0,\"baro_rate\":-128,\"squawk\":\"7000\",\"category\":\"A7\","
                 + "\"lat\":22.3100,\"lon\":114.1700,\"seen\":0.2},"
                 + "{\"hex\":\"780001\",\"flight\":\"CPA101  \",\"alt_baro\":\"ground\",\"gs\":12.0,\"track\":90.0,"
-                + "\"lat\":22.3080,\"lon\":113.9185,\"seen\":1.0}"
+                + "\"lat\":22.3080,\"lon\":113.9185,\"seen\":1.0},"
+                + "{\"hex\":\"780002\",\"flight\":\"TUG01   \",\"category\":\"C2\",\"gs\":8.0,"
+                + "\"lat\":22.3100,\"lon\":113.9200,\"seen\":1.0},"
+                + "{\"hex\":\"780003\",\"flight\":\"TAXI99  \",\"gs\":14.0,"
+                + "\"lat\":22.3110,\"lon\":113.9210,\"seen\":1.0}"
                 + "]}";
 
         List<AdsbAircraft> list = AdsbParser.parse(sample);
-        // Grounded aircraft (CPA101, alt_baro="ground") must be excluded
+        // Grounded aircraft (alt_baro="ground"), surface vehicles (cat C2), and taxiing unknown-alt (<30 kt) must be excluded
         assertEquals(2, list.size());
 
         AdsbAircraft jet = list.get(0);
