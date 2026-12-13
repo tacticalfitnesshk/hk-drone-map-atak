@@ -38,4 +38,12 @@ public final class AdsbSnapshot {
         }
         return c;
     }
+
+    public int getGfsCount() {
+        int c = 0;
+        for (AdsbAircraft a : aircraft) {
+            if (a.isGfs()) c++;
+        }
+        return c;
+    }
 }

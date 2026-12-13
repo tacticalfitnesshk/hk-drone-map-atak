@@ -9,6 +9,7 @@ import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.util.Base64;
 
+import com.atakmap.android.hkdronemap.plugin.model.AdsbAircraft;
 import com.atakmap.coremap.maps.assets.Icon;
 
 import java.io.ByteArrayOutputStream;
@@ -253,6 +254,153 @@ public final class DroneIconFactory {
 
             c.drawPath(plane, fill);
             c.drawPath(plane, outline);
+        }
+
+        Icon icon = buildIcon(bmp, size, size);
+        bmp.recycle();
+        cache.put(key, icon);
+        return icon;
+    }
+
+    /**
+     * Special high-visibility Hong Kong Government Flying Service (GFS) markers
+     * rotated North-up (0 deg = up) in GFS SAR livery (Crimson Red + White + SAR Yellow halo).
+     * Three distinct silhouettes for the GFS fleet:
+     *   - HELICOPTER: Airbus H175 (B-LVD..B-LVJ)
+     *   - JET:        Bombardier Challenger 605 (B-LVA, B-LVB)
+     *   - PROP:       Diamond DA42 NG Twin Star (B-LVC)
+     */
+    public Icon getGfsAircraftIcon(AdsbAircraft.GfsAirframeType type, boolean onGround) {
+        String key = "gfs-" + (type != null ? type.name() : "JET") + "-" + (onGround ? "g" : "air");
+        Icon cached = cache.get(key);
+        if (cached != null) return cached;
+
+        int size = 68;
+        Bitmap bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bmp);
+        float cx = size / 2f;
+        float cy = size / 2f;
+
+        // Tactical SAR halo badge so GFS aircraft stand out from all civil traffic
+        Paint haloBg = new Paint(Paint.ANTI_ALIAS_FLAG);
+        haloBg.setStyle(Paint.Style.FILL);
+        haloBg.setColor(onGround ? 0xAA0F172A : 0xD40B1219);
+        c.drawCircle(cx, cy, 30.5f, haloBg);
+
+        Paint innerRedRing = new Paint(Paint.ANTI_ALIAS_FLAG);
+        innerRedRing.setStyle(Paint.Style.STROKE);
+        innerRedRing.setStrokeWidth(3.2f);
+        innerRedRing.setColor(onGround ? 0xFF991B1B : 0xFFDC2626);
+        c.drawCircle(cx, cy, 27.0f, innerRedRing);
+
+        Paint outerYellowRing = new Paint(Paint.ANTI_ALIAS_FLAG);
+        outerYellowRing.setStyle(Paint.Style.STROKE);
+        outerYellowRing.setStrokeWidth(2.6f);
+        outerYellowRing.setColor(onGround ? 0xB8F59E0B : 0xFFFACC15);
+        c.drawCircle(cx, cy, 30.2f, outerYellowRing);
+
+        int redFill = onGround ? 0xFFB91C1C : 0xFFEF4444;
+        Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        fill.setStyle(Paint.Style.FILL);
+        fill.setColor(redFill);
+
+        Paint outline = new Paint(Paint.ANTI_ALIAS_FLAG);
+        outline.setStyle(Paint.Style.STROKE);
+        outline.setStrokeWidth(2.0f);
+        outline.setStrokeJoin(Paint.Join.ROUND);
+        outline.setColor(Color.WHITE);
+
+        Paint accent = new Paint(Paint.ANTI_ALIAS_FLAG);
+        accent.setStyle(Paint.Style.STROKE);
+        accent.setStrokeCap(Paint.Cap.ROUND);
+        accent.setColor(Color.WHITE);
+
+        if (type == AdsbAircraft.GfsAirframeType.HELICOPTER) {
+            // GFS Airbus H175 Helicopter pointing North
+            RectF fuselage = new RectF(cx - 5.5f, cy - 13f, cx + 5.5f, cy + 5.5f);
+            c.drawOval(fuselage, fill);
+            c.drawOval(fuselage, outline);
+
+            // White SAR nose stripe
+            Paint nose = new Paint(Paint.ANTI_ALIAS_FLAG);
+            nose.setColor(Color.WHITE);
+            c.drawCircle(cx, cy - 8.5f, 2.2f, nose);
+
+            // Tail boom & horizontal stabilizer
+            Paint boom = new Paint(Paint.ANTI_ALIAS_FLAG);
+            boom.setColor(redFill);
+            boom.setStrokeWidth(3.4f);
+            boom.setStrokeCap(Paint.Cap.ROUND);
+            c.drawLine(cx, cy + 5f, cx, cy + 21f, boom);
+            c.drawLine(cx - 6f, cy + 19.5f, cx + 6f, cy + 19.5f, boom);
+
+            // Crisp white 4-blade X-rotor + SAR yellow rotor hub
+            accent.setStrokeWidth(2.6f);
+            c.drawLine(cx - 16f, cy - 16f, cx + 16f, cy + 10f, accent);
+            c.drawLine(cx + 16f, cy - 16f, cx - 16f, cy + 10f, accent);
+
+            Paint hub = new Paint(Paint.ANTI_ALIAS_FLAG);
+            hub.setColor(0xFFFACC15);
+            c.drawCircle(cx, cy - 3f, 3.4f, hub);
+        } else if (type == AdsbAircraft.GfsAirframeType.PROP) {
+            // GFS Diamond DA42 NG Twin-Prop Patrol Aircraft (high-aspect straight wing + twin nacelles + T-tail)
+            Path prop = new Path();
+            prop.moveTo(cx, 12f);                  // nose
+            prop.lineTo(cx + 3.0f, 24f);           // right fuselage
+            prop.lineTo(cx + 22.5f, 26f);          // right straight wingtip
+            prop.lineTo(cx + 22.5f, 30.5f);        // right wing trailing edge
+            prop.lineTo(cx + 3.0f, 31.5f);         // right wing root
+            prop.lineTo(cx + 2.2f, 47.5f);         // right aft fuselage
+            prop.lineTo(cx + 9.5f, 49.5f);         // right T-tail
+            prop.lineTo(cx + 9.5f, 52.5f);
+            prop.lineTo(cx, 51.0f);                // tail center
+            prop.lineTo(cx - 9.5f, 52.5f);
+            prop.lineTo(cx - 9.5f, 49.5f);         // left T-tail
+            prop.lineTo(cx - 2.2f, 47.5f);         // left aft fuselage
+            prop.lineTo(cx - 3.0f, 31.5f);         // left wing root
+            prop.lineTo(cx - 22.5f, 30.5f);        // left wing trailing edge
+            prop.lineTo(cx - 22.5f, 26f);          // left straight wingtip
+            prop.lineTo(cx - 3.0f, 24f);           // left fuselage
+            prop.close();
+            c.drawPath(prop, fill);
+            c.drawPath(prop, outline);
+
+            // Twin wing-mounted engine nacelles + prop discs (SAR yellow)
+            Paint nacelle = new Paint(Paint.ANTI_ALIAS_FLAG);
+            nacelle.setColor(0xFFFACC15);
+            c.drawRect(cx - 11.5f, 22.5f, cx - 8.0f, 31.0f, nacelle);
+            c.drawRect(cx + 8.0f, 22.5f, cx + 11.5f, 31.0f, nacelle);
+            accent.setStrokeWidth(2.0f);
+            c.drawLine(cx - 13f, 22f, cx - 6.5f, 22f, accent);
+            c.drawLine(cx + 6.5f, 22f, cx + 13f, 22f, accent);
+        } else {
+            // GFS Bombardier Challenger 605 SAR Jet (swept wings + aft engines + T-tail)
+            Path jet = new Path();
+            jet.moveTo(cx, 11f);                   // nose
+            jet.lineTo(cx + 3.4f, 21f);            // right fuselage
+            jet.lineTo(cx + 21f, 33f);             // right swept wingtip
+            jet.lineTo(cx + 21f, 37.5f);           // right wing trailing edge
+            jet.lineTo(cx + 3.6f, 33.5f);          // right wing root
+            jet.lineTo(cx + 3.0f, 45.5f);          // right aft fuselage
+            jet.lineTo(cx + 10.5f, 50.5f);         // right T-tail
+            jet.lineTo(cx + 10.5f, 54.0f);
+            jet.lineTo(cx, 51.0f);                 // tail center
+            jet.lineTo(cx - 10.5f, 54.0f);
+            jet.lineTo(cx - 10.5f, 50.5f);         // left T-tail
+            jet.lineTo(cx - 3.0f, 45.5f);          // left aft fuselage
+            jet.lineTo(cx - 3.6f, 33.5f);          // left wing root
+            jet.lineTo(cx - 21f, 37.5f);           // left wing trailing edge
+            jet.lineTo(cx - 21f, 33f);             // left swept wingtip
+            jet.lineTo(cx - 3.4f, 21f);            // left fuselage
+            jet.close();
+            c.drawPath(jet, fill);
+            c.drawPath(jet, outline);
+
+            // SAR yellow fuselage stripe accent
+            Paint stripe = new Paint(Paint.ANTI_ALIAS_FLAG);
+            stripe.setColor(0xFFFACC15);
+            stripe.setStrokeWidth(2.2f);
+            c.drawLine(cx, 17f, cx, 47f, stripe);
         }
 
         Icon icon = buildIcon(bmp, size, size);

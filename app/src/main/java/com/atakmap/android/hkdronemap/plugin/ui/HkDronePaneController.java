@@ -298,9 +298,11 @@ public final class HkDronePaneController {
             } else {
                 int total = snapshot.aircraft.size();
                 int low = snapshot.getLowAltitudeCount();
+                int gfs = snapshot.getGfsCount();
+                String gfsPart = gfs > 0 ? String.format(Locale.US, " · %d GFS", gfs) : "";
                 adsbCountText.setText(String.format(Locale.US,
-                        "%d aircraft (%d ≤3000ft) · 30 nm HK · %s",
-                        total, low, snapshot.sourceName));
+                        "%d aircraft (%d ≤3000ft%s) · 30 nm HK · %s",
+                        total, low, gfsPart, snapshot.sourceName));
             }
             if (HkDroneMapController.KIND_ADSB.equals(selectedKind) && selectedUid != null) {
                 selectFeature(selectedKind, selectedUid, false);
@@ -431,9 +433,21 @@ public final class HkDronePaneController {
                 selectedLat = ac.lat;
                 selectedLon = ac.lon;
                 selectedZoomMpp = 12.0;
-                inspectorCategory.setText(ac.isHelicopter()
-                        ? "LIVE ADS-B HELICOPTER (30 NM HK)"
-                        : (ac.isLowAltitude() ? "LIVE ADS-B AIRCRAFT · LOW ALTITUDE" : "LIVE ADS-B AIRCRAFT (30 NM HK)"));
+                if (ac.isGfs()) {
+                    String gfsKind;
+                    if (ac.getGfsAirframeType() == AdsbAircraft.GfsAirframeType.HELICOPTER) {
+                        gfsKind = "HELICOPTER";
+                    } else if (ac.getGfsAirframeType() == AdsbAircraft.GfsAirframeType.PROP) {
+                        gfsKind = "PATROL PROP";
+                    } else {
+                        gfsKind = "SAR JET";
+                    }
+                    inspectorCategory.setText("HK GOVERNMENT FLYING SERVICE (GFS) · " + gfsKind);
+                } else {
+                    inspectorCategory.setText(ac.isHelicopter()
+                            ? "LIVE ADS-B HELICOPTER (30 NM HK)"
+                            : (ac.isLowAltitude() ? "LIVE ADS-B AIRCRAFT · LOW ALTITUDE" : "LIVE ADS-B AIRCRAFT (30 NM HK)"));
+                }
                 String title = ac.getDisplayLabel();
                 if (!ac.registration.isEmpty() && !ac.registration.equals(title)) {
                     title = title + " (" + ac.registration + ")";
@@ -443,14 +457,30 @@ public final class HkDronePaneController {
                         : String.format(Locale.US, "%.0f kt", ac.groundSpeedKt);
                 String trk = Double.isNaN(ac.trackDeg) ? "N/A"
                         : String.format(Locale.US, "%03.0f°", ac.trackDeg);
-                String typeInfo = ac.aircraftType.isEmpty() ? "Unknown"
-                        : (ac.description.isEmpty() ? ac.aircraftType : (ac.aircraftType + " · " + ac.description));
+                AdsbAircraft.GfsFleetEntry gfsEntry = ac.getGfsFleetEntry();
+                String typeInfo;
+                if (gfsEntry != null) {
+                    typeInfo = gfsEntry.model;
+                } else if (ac.aircraftType.isEmpty()) {
+                    typeInfo = "Unknown";
+                } else {
+                    typeInfo = ac.description.isEmpty()
+                            ? ac.aircraftType
+                            : (ac.aircraftType + " · " + ac.description);
+                }
+                String gfsLine = "";
+                if (ac.isGfs()) {
+                    gfsLine = gfsEntry != null
+                            ? ("Agency: HK Government Flying Service · " + gfsEntry.role + "\n")
+                            : "Agency: HK Government Flying Service (GFS)\n";
+                }
                 inspectorDetails.setText(String.format(Locale.US,
-                        "Type: %s · Cat: %s · ICAO: %s\n"
+                        "%sType: %s · Cat: %s · ICAO: %s\n"
                                 + "Alt: %s · V/S: %s\n"
                                 + "Speed: %s · Track: %s · Squawk: %s\n"
                                 + "Dist from HK: %.1f nm · Coords: %.4f° N, %.4f° E\n"
                                 + "Feed: %s",
+                        gfsLine,
                         typeInfo,
                         ac.category.isEmpty() ? "N/A" : ac.category,
                         ac.hex,

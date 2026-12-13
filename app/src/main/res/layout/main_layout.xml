@@ -475,6 +475,68 @@
                         android:checked="true" />
                 </LinearLayout>
 
+                <!-- Compact ADS-B Color Key -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="18dp"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:layout_width="7dp"
+                        android:layout_height="7dp"
+                        android:layout_marginEnd="4dp"
+                        android:background="#A3E635" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:text="&gt;3000ft"
+                        android:textColor="@color/hkdm_text_secondary"
+                        android:textSize="9sp" />
+
+                    <View
+                        android:layout_width="7dp"
+                        android:layout_height="7dp"
+                        android:layout_marginEnd="4dp"
+                        android:background="#F97316" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:text="≤3000ft"
+                        android:textColor="@color/hkdm_text_secondary"
+                        android:textSize="9sp" />
+
+                    <View
+                        android:layout_width="7dp"
+                        android:layout_height="7dp"
+                        android:layout_marginEnd="4dp"
+                        android:background="#94A3B8" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:text="Ground"
+                        android:textColor="@color/hkdm_text_secondary"
+                        android:textSize="9sp" />
+
+                    <View
+                        android:layout_width="7dp"
+                        android:layout_height="7dp"
+                        android:layout_marginEnd="4dp"
+                        android:background="#DC2626" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="HK GFS"
+                        android:textColor="#FACC15"
+                        android:textSize="9sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
                 <!-- Optional airplanes.live X-API-Key input (shown when ADS-B is enabled) -->
                 <LinearLayout
                     android:id="@+id/adsb_key_row"

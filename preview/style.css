@@ -537,3 +537,40 @@ html, body {
   justify-content: center;
   filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.85));
 }
+.adsb-gfs-icon {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.65));
+}
+.adsb-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 2px 20px;
+  font-size: 9.5px;
+  color: var(--text-secondary);
+}
+.adsb-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.adsb-legend .dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.adsb-legend .dot.gfs {
+  background: #dc2626;
+  border: 1.5px solid #facc15;
+  width: 8px;
+  height: 8px;
+}
+.adsb-legend .gfs-key {
+  color: #facc15;
+  font-weight: 700;
+}

@@ -656,6 +656,96 @@
     applyGeofenceStyles();
   }
 
+  const GFS_FLEET_BY_HEX = {
+    '780A74': { reg: 'B-LVA', model: 'Bombardier Challenger 605 (CL60)', role: 'Long-Range SAR & Maritime Surveillance', kind: 'JET' },
+    '780A75': { reg: 'B-LVB', model: 'Bombardier Challenger 605 (CL60)', role: 'Long-Range SAR & Maritime Surveillance', kind: 'JET' },
+    '780A68': { reg: 'B-LVC', model: 'Diamond DA42 NG Twin Star (DA42)', role: 'Patrol & Flight Training', kind: 'PROP' },
+    '789208': { reg: 'B-LVD', model: 'Airbus H175 (EC75)', role: 'SAR / Air Ambulance / Firefighting Helicopter', kind: 'HELICOPTER' },
+    '789209': { reg: 'B-LVE', model: 'Airbus H175 (EC75)', role: 'SAR / Air Ambulance / Firefighting Helicopter', kind: 'HELICOPTER' },
+    '78920A': { reg: 'B-LVF', model: 'Airbus H175 (EC75)', role: 'SAR / Air Ambulance / Firefighting Helicopter', kind: 'HELICOPTER' },
+    '78920B': { reg: 'B-LVG', model: 'Airbus H175 (EC75)', role: 'SAR / Air Ambulance / Firefighting Helicopter', kind: 'HELICOPTER' },
+    '78920C': { reg: 'B-LVH', model: 'Airbus H175 (EC75)', role: 'SAR / Air Ambulance / Firefighting Helicopter', kind: 'HELICOPTER' },
+    '78920D': { reg: 'B-LVI', model: 'Airbus H175 (EC75)', role: 'SAR / Air Ambulance / Firefighting Helicopter', kind: 'HELICOPTER' },
+    '78920E': { reg: 'B-LVJ', model: 'Airbus H175 (EC75)', role: 'SAR / Air Ambulance / Firefighting Helicopter', kind: 'HELICOPTER' },
+  };
+  const GFS_FLEET_BY_REG = Object.values(GFS_FLEET_BY_HEX).reduce((acc, e) => {
+    acc[e.reg.replace('-', '')] = e;
+    return acc;
+  }, {});
+  const ROTOR_TYPES = new Set([
+    'H60','S70','S76','S76C','S76D','S92','S61','S64','S300',
+    'EC75','H175','EC55','H155','EC35','H135','EC45','H145',
+    'EC20','EC30','EC25','H160','H225','EC65',
+    'AS55','AS50','AS32','AS65','AS3B',
+    'AW39','A139','AW139','A109','A119','A169','A189',
+    'B429','B412','B407','B06','B206','B212','B222','B430','B505',
+    'R22','R44','R66','MD52','H500','BK17','UH1',
+    'Z9','Z11','Z15','MI8','MI17','K32',
+  ]);
+
+  function classifyGfs(hex, callsign, reg, tCode, desc, ownOp, cat) {
+    const cleanReg = reg.replace('-', '');
+    const cleanCs = callsign.replace('-', '');
+    const entry = GFS_FLEET_BY_HEX[hex] || GFS_FLEET_BY_REG[cleanReg] || GFS_FLEET_BY_REG[cleanCs] || null;
+    if (entry) {
+      return { isGfs: true, kind: entry.kind, entry };
+    }
+    const matched =
+      /^B-?LV[A-Z]$/.test(reg) ||
+      /^B-?LV[A-Z]$/.test(callsign) ||
+      /^(HKG|GFS)[0-9A-Z]*$/.test(callsign) ||
+      (ownOp || '').toUpperCase().includes('GOVERNMENT FLYING SERVICE');
+    if (!matched) {
+      return { isGfs: false, kind: 'NONE', entry: null };
+    }
+    const descUp = (desc || '').toUpperCase();
+    if (tCode === 'DA42' || descUp.includes('DA42')) return { isGfs: true, kind: 'PROP', entry: null };
+    if (tCode === 'CL60' || tCode === 'CL65' || descUp.includes('CHALLENGER')) return { isGfs: true, kind: 'JET', entry: null };
+    if (cat === 'A7' || ROTOR_TYPES.has(tCode) || descUp.includes('HELICOPTER') || !tCode) {
+      return { isGfs: true, kind: 'HELICOPTER', entry: null };
+    }
+    return { isGfs: true, kind: 'JET', entry: null };
+  }
+
+  function makeGfsSvg(kind, onGround, trackDeg) {
+    const rot = Number.isFinite(trackDeg) ? trackDeg : 0;
+    const redFill = onGround ? '#b91c1c' : '#ef4444';
+    const ringRed = onGround ? '#991b1b' : '#dc2626';
+    const ringYellow = onGround ? 'rgba(245, 158, 11, 0.72)' : '#facc15';
+    const bg = onGround ? 'rgba(15, 23, 42, 0.72)' : 'rgba(11, 18, 25, 0.86)';
+    let shape = '';
+    if (kind === 'HELICOPTER') {
+      shape = `
+        <ellipse cx="18" cy="16" rx="3.4" ry="5.8" fill="${redFill}" stroke="#ffffff" stroke-width="1.2"/>
+        <circle cx="18" cy="12.5" r="1.3" fill="#ffffff"/>
+        <line x1="18" y1="21.5" x2="18" y2="30" stroke="${redFill}" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="14.5" y1="29" x2="21.5" y2="29" stroke="${redFill}" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="8.5" y1="8.5" x2="27.5" y2="23.5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="27.5" y1="8.5" x2="8.5" y2="23.5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="18" cy="16" r="2.1" fill="#facc15"/>`;
+    } else if (kind === 'PROP') {
+      shape = `
+        <path d="M18 6 L19.8 13 L30.5 14.2 L30.5 16.8 L19.8 17.4 L19.3 26.2 L23.5 27.4 L23.5 29.2 L18 28.2 L12.5 29.2 L12.5 27.4 L16.7 26.2 L16.2 17.4 L5.5 16.8 L5.5 14.2 L16.2 13 Z"
+              fill="${redFill}" stroke="#ffffff" stroke-width="1.15" stroke-linejoin="round"/>
+        <rect x="11.2" y="12.2" width="2.2" height="5.2" rx="0.6" fill="#facc15"/>
+        <rect x="22.6" y="12.2" width="2.2" height="5.2" rx="0.6" fill="#facc15"/>
+        <line x1="10.2" y1="12" x2="14.4" y2="12" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round"/>
+        <line x1="21.6" y1="12" x2="25.8" y2="12" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round"/>`;
+    } else {
+      shape = `
+        <path d="M18 5.5 L20 11.5 L29.5 18.2 L29.5 20.8 L20 18.4 L19.6 25.2 L24 28 L24 30 L18 28.4 L12 30 L12 28 L16.4 25.2 L16 18.4 L6.5 20.8 L6.5 18.2 L16 11.5 Z"
+              fill="${redFill}" stroke="#ffffff" stroke-width="1.15" stroke-linejoin="round"/>
+        <line x1="18" y1="9" x2="18" y2="26.5" stroke="#facc15" stroke-width="1.5"/>`;
+    }
+    return `<div class="adsb-gfs-icon">
+      <svg viewBox="0 0 36 36" width="34" height="34">
+        <circle cx="18" cy="18" r="16.5" fill="${bg}" stroke="${ringYellow}" stroke-width="1.8"/>
+        <circle cx="18" cy="18" r="14.3" fill="none" stroke="${ringRed}" stroke-width="1.8"/>
+        <g transform="rotate(${rot} 18 18)">${shape}</g>
+      </svg>
+    </div>`;
+  }
+
   function makeAdsbSvg(isHeli, color, trackDeg) {
     const rot = Number.isFinite(trackDeg) ? trackDeg : 0;
     if (isHeli) {
@@ -699,7 +789,7 @@
       }).addTo(adsbLayerGroup);
 
       let lowCount = 0;
-      const rotorTypes = new Set(['H60','S70','S76','S92','EC75','H175','EC55','EC35','AS55','AW139','A139','B429','B412','B407','R44','R66']);
+      let gfsCount = 0;
 
       raw.forEach((a) => {
         if (a.lat == null || a.lon == null || !a.hex) return;
@@ -708,40 +798,73 @@
         const isLow = !onGround && altFt != null && altFt <= 3000;
         if (isLow) lowCount++;
         const tCode = (a.t || '').toUpperCase();
-        const isHeli = (a.category || '').toUpperCase() === 'A7' || rotorTypes.has(tCode);
+        const cat = (a.category || '').toUpperCase();
+        const callsign = (a.flight || '').trim().toUpperCase();
+        const rawReg = (a.r || '').trim().toUpperCase();
+        const hex = String(a.hex).trim().toUpperCase();
+        const ownOp = (a.ownOp || '').trim();
+        const desc = (a.desc || '').trim();
+
+        const gfs = classifyGfs(hex, callsign, rawReg, tCode, desc, ownOp, cat);
+        if (gfs.isGfs) gfsCount++;
+        const reg = rawReg || (gfs.entry ? gfs.entry.reg : '');
+        const isHeli = gfs.isGfs
+          ? gfs.kind === 'HELICOPTER'
+          : (cat === 'A7' || ROTOR_TYPES.has(tCode) || desc.toUpperCase().includes('HELICOPTER'));
         const color = onGround ? '#94a3b8' : (isLow ? '#f97316' : '#a3e635');
-        const callsign = (a.flight || '').trim();
-        const reg = (a.r || '').trim();
-        const hex = String(a.hex).toUpperCase();
         const label = callsign || reg || hex;
         const distNm = haversineMeters(22.3193, 114.1694, a.lat, a.lon) / 1852;
         const item = {
           uid: `hkdm-adsb-${hex.toLowerCase()}`,
-          hex, callsign, reg, type: tCode, desc: a.desc || '',
-          category: a.category || '', lat: a.lat, lon: a.lon,
-          altFt, onGround, isLow, isHeli, gs: a.gs, track: a.track,
-          baroRate: a.baro_rate, squawk: a.squawk || '', distNm, label,
+          hex, callsign, reg, type: tCode, desc, ownOp,
+          category: cat, lat: a.lat, lon: a.lon,
+          altFt, onGround, isLow, isHeli, isGfs: gfs.isGfs, gfsKind: gfs.kind, gfsEntry: gfs.entry,
+          gs: a.gs, track: a.track, baroRate: a.baro_rate, squawk: a.squawk || '', distNm, label,
         };
         state.adsbAircraft.push(item);
 
+        const markerIcon = gfs.isGfs
+          ? L.divIcon({
+              className: '',
+              html: makeGfsSvg(gfs.kind, onGround, a.track),
+              iconSize: [34, 34],
+              iconAnchor: [17, 17],
+            })
+          : L.divIcon({
+              className: '',
+              html: makeAdsbSvg(isHeli, color, a.track),
+              iconSize: [26, 26],
+              iconAnchor: [13, 13],
+            });
+
         L.marker([a.lat, a.lon], {
-          icon: L.divIcon({
-            className: '',
-            html: makeAdsbSvg(isHeli, color, a.track),
-            iconSize: [26, 26],
-            iconAnchor: [13, 13],
-          }),
+          icon: markerIcon,
+          zIndexOffset: gfs.isGfs ? 500 : (isLow ? 200 : 0),
         })
           .addTo(adsbLayerGroup)
           .on('click', () => {
             const altStr = onGround ? 'ON GROUND' : (altFt != null ? `${altFt.toLocaleString()} ft (${Math.round(altFt * 0.3048)} m)` : 'Unknown');
             const vsStr = typeof a.baro_rate === 'number' ? (Math.abs(a.baro_rate) < 64 ? 'Level' : `${a.baro_rate > 0 ? '+' : ''}${a.baro_rate} fpm`) : 'N/A';
+            let categoryLabel;
+            if (item.isGfs) {
+              const kindStr = item.gfsKind === 'HELICOPTER' ? 'HELICOPTER' : (item.gfsKind === 'PROP' ? 'PATROL PROP' : 'SAR JET');
+              categoryLabel = `HK GOVERNMENT FLYING SERVICE (GFS) · ${kindStr}`;
+            } else {
+              categoryLabel = isHeli ? 'LIVE ADS-B HELICOPTER (30 NM HK)' : (isLow ? 'LIVE ADS-B AIRCRAFT · LOW ALTITUDE' : 'LIVE ADS-B AIRCRAFT (30 NM HK)');
+            }
+            const typeStr = item.gfsEntry
+              ? item.gfsEntry.model
+              : `${tCode || 'Unknown'}${item.desc ? ` · ${item.desc}` : ''}`;
+            const agencyLine = item.isGfs
+              ? `Agency: HK Government Flying Service${item.gfsEntry ? ` · ${item.gfsEntry.role}` : ''}\n`
+              : '';
             selectFeature({
               uid: item.uid,
-              category: isHeli ? 'LIVE ADS-B HELICOPTER (30 NM HK)' : (isLow ? 'LIVE ADS-B AIRCRAFT · LOW ALTITUDE' : 'LIVE ADS-B AIRCRAFT (30 NM HK)'),
+              category: categoryLabel,
               title: reg && reg !== label ? `${label} (${reg})` : label,
               details:
-                `Type: ${tCode || 'Unknown'}${item.desc ? ` · ${item.desc}` : ''} · Cat: ${item.category || 'N/A'} · ICAO: ${hex}\n` +
+                agencyLine +
+                `Type: ${typeStr} · Cat: ${item.category || 'N/A'} · ICAO: ${hex}\n` +
                 `Alt: ${altStr} · V/S: ${vsStr}\n` +
                 `Speed: ${typeof a.gs === 'number' ? `${Math.round(a.gs)} kt` : 'N/A'} · Track: ${typeof a.track === 'number' ? `${String(Math.round(a.track)).padStart(3, '0')}°` : 'N/A'} · Squawk: ${item.squawk || 'N/A'}\n` +
                 `Dist from HK: ${distNm.toFixed(1)} nm · Coords: ${a.lat.toFixed(4)}° N, ${a.lon.toFixed(4)}° E\n` +
@@ -754,8 +877,9 @@
           });
       });
 
+      const gfsText = gfsCount > 0 ? ` · ${gfsCount} GFS` : '';
       document.getElementById('adsb-count-text').textContent =
-        `${state.adsbAircraft.length} aircraft (${lowCount} ≤3000ft) · 30 nm HK · ${state.adsbSource}`;
+        `${state.adsbAircraft.length} aircraft (${lowCount} ≤3000ft${gfsText}) · 30 nm HK · ${state.adsbSource}`;
     } catch (err) {
       document.getElementById('adsb-count-text').textContent = `ADS-B error: ${err.message}`;
     }

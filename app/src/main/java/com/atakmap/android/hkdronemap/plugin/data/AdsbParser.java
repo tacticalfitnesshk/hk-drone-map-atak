@@ -45,6 +45,7 @@ public final class AdsbParser {
             String reg = optCleanString(obj, "r");
             String type = optCleanString(obj, "t");
             String desc = optCleanString(obj, "desc");
+            String ownOp = optCleanString(obj, "ownOp");
             String category = optCleanString(obj, "category");
             String squawk = optCleanString(obj, "squawk");
 
@@ -79,7 +80,7 @@ public final class AdsbParser {
             double seen = obj.optDouble("seen", 0.0);
 
             list.add(new AdsbAircraft(
-                    hex, flight, reg, type, desc, category,
+                    hex, flight, reg, type, desc, ownOp, category,
                     lat, lon, altFt, onGround, gs, track, baroRate, squawk, seen));
         }
         return list;

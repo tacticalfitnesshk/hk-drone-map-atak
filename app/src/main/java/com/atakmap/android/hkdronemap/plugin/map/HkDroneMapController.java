@@ -687,12 +687,16 @@ public final class HkDroneMapController {
         for (AdsbAircraft ac : currentAdsbSnapshot.aircraft) {
             Marker m = new Marker(new GeoPoint(ac.lat, ac.lon, ac.getAltitudeMeters()), ac.uid);
             m.setTitle(ac.getDisplayLabel());
-            m.setType("u-d-hkdm-adsb");
+            m.setType(ac.isGfs() ? "u-d-hkdm-adsb-gfs" : "u-d-hkdm-adsb");
             m.setMetaBoolean("adapt_marker_icon", false);
-            m.setIcon(iconFactory.getAdsbAircraftIcon(ac.isHelicopter(), ac.isLowAltitude(), ac.onGround));
+            if (ac.isGfs()) {
+                m.setIcon(iconFactory.getGfsAircraftIcon(ac.getGfsAirframeType(), ac.onGround));
+            } else {
+                m.setIcon(iconFactory.getAdsbAircraftIcon(ac.isHelicopter(), ac.isLowAltitude(), ac.onGround));
+            }
             m.setShowLabel(false);
             m.setClickable(true);
-            m.setZOrder(ac.isLowAltitude() ? -3.0 : -2.0);
+            m.setZOrder(ac.isGfs() ? -4.0 : (ac.isLowAltitude() ? -3.0 : -2.0));
             if (!Double.isNaN(ac.trackDeg)) {
                 m.setStyle(m.getStyle()
                         | Marker.STYLE_ROTATE_HEADING_MASK

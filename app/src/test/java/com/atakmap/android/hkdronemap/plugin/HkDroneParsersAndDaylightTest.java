@@ -181,7 +181,7 @@ public class HkDroneParsersAndDaylightTest {
                 + "{\"hex\":\"781978\",\"flight\":\"CCA8352 \",\"r\":\"B-30FU\",\"t\":\"A20N\",\"desc\":\"AIRBUS A-320neo\","
                 + "\"alt_baro\":13800,\"gs\":394.8,\"track\":47.05,\"baro_rate\":640,\"squawk\":\"3161\",\"category\":\"A3\","
                 + "\"lat\":22.363495,\"lon\":113.63329,\"seen\":0.4},"
-                + "{\"hex\":\"780a11\",\"flight\":\"GFS175  \",\"r\":\"B-LVA\",\"t\":\"H175\",\"desc\":\"AIRBUS H175\","
+                + "{\"hex\":\"78920c\",\"flight\":\"GFS175  \",\"r\":\"B-LVH\",\"t\":\"EC75\",\"desc\":\"AIRBUS H175\","
                 + "\"alt_baro\":1200,\"gs\":112.0,\"track\":210.0,\"baro_rate\":-128,\"squawk\":\"7000\",\"category\":\"A7\","
                 + "\"lat\":22.3100,\"lon\":114.1700,\"seen\":0.2},"
                 + "{\"hex\":\"780001\",\"flight\":\"CPA101  \",\"alt_baro\":\"ground\",\"gs\":12.0,\"track\":90.0,"
@@ -196,6 +196,7 @@ public class HkDroneParsersAndDaylightTest {
         assertEquals("B-30FU", jet.registration);
         assertEquals(13800, jet.altitudeFt);
         assertFalse(jet.isHelicopter());
+        assertFalse(jet.isGfs());
         assertFalse(jet.isLowAltitude());
         assertTrue("Expected distance within 35 nm of HK, got " + jet.distanceNmFromHk,
                 jet.distanceNmFromHk > 20.0 && jet.distanceNmFromHk < 35.0);
@@ -203,12 +204,56 @@ public class HkDroneParsersAndDaylightTest {
         AdsbAircraft heli = list.get(1);
         assertEquals("GFS175", heli.callsign);
         assertTrue(heli.isHelicopter());
+        assertTrue(heli.isGfs());
+        assertEquals(AdsbAircraft.GfsAirframeType.HELICOPTER, heli.getGfsAirframeType());
         assertTrue(heli.isLowAltitude());
         assertEquals("-128 fpm", heli.getVerticalRateText());
 
         AdsbAircraft ground = list.get(2);
         assertTrue(ground.onGround);
+        assertFalse(ground.isGfs());
         assertFalse(ground.isLowAltitude());
         assertEquals("ON GROUND", ground.getAltitudeText());
+    }
+
+    @Test
+    public void testHkGfsFleetAndHelicopterIdentification() throws Exception {
+        String sample = "{"
+                + "\"ac\":["
+                // GFS Challenger 605 detected purely by Mode-S hex (no callsign/reg)
+                + "{\"hex\":\"780a74\",\"alt_baro\":8500,\"gs\":260,\"track\":180,\"lat\":22.25,\"lon\":114.10},"
+                // GFS DA42 NG patrol twin-prop detected by hex/reg
+                + "{\"hex\":\"780a68\",\"flight\":\"HKG03   \",\"r\":\"B-LVC\",\"t\":\"DA42\",\"alt_baro\":2200,\"lat\":22.30,\"lon\":114.20},"
+                // GFS Airbus H175 detected by Mode-S hex 789208 (B-LVD)
+                + "{\"hex\":\"789208\",\"flight\":\"BLVD    \",\"alt_baro\":900,\"lat\":22.28,\"lon\":114.18},"
+                // Civilian helicopter (non-GFS Sky Shuttle AW139)
+                + "{\"hex\":\"780555\",\"flight\":\"EMU01   \",\"r\":\"B-MHJ\",\"t\":\"A139\",\"alt_baro\":1500,\"category\":\"A7\",\"lat\":22.29,\"lon\":114.15}"
+                + "]}";
+
+        List<AdsbAircraft> list = AdsbParser.parse(sample);
+        assertEquals(4, list.size());
+
+        AdsbAircraft gfsJet = list.get(0);
+        assertTrue(gfsJet.isGfs());
+        assertEquals(AdsbAircraft.GfsAirframeType.JET, gfsJet.getGfsAirframeType());
+        assertEquals("B-LVA", gfsJet.registration);
+        assertFalse(gfsJet.isHelicopter());
+
+        AdsbAircraft gfsProp = list.get(1);
+        assertTrue(gfsProp.isGfs());
+        assertEquals(AdsbAircraft.GfsAirframeType.PROP, gfsProp.getGfsAirframeType());
+        assertFalse(gfsProp.isHelicopter());
+
+        AdsbAircraft gfsHeli = list.get(2);
+        assertTrue(gfsHeli.isGfs());
+        assertEquals(AdsbAircraft.GfsAirframeType.HELICOPTER, gfsHeli.getGfsAirframeType());
+        assertTrue(gfsHeli.isHelicopter());
+        assertEquals("B-LVD", gfsHeli.registration);
+
+        AdsbAircraft civilHeli = list.get(3);
+        assertFalse(civilHeli.isGfs());
+        assertEquals(AdsbAircraft.GfsAirframeType.NONE, civilHeli.getGfsAirframeType());
+        assertTrue(civilHeli.isHelicopter());
+        assertTrue(civilHeli.isLowAltitude());
     }
 }
