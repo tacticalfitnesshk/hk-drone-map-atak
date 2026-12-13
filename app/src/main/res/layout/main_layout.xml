@@ -201,20 +201,6 @@
                 </LinearLayout>
 
                 <Button
-                    android:id="@+id/btn_hk_overview"
-                    android:layout_width="wrap_content"
-                    android:layout_height="32dp"
-                    android:layout_marginEnd="6dp"
-                    android:background="@drawable/bg_btn_neutral"
-                    android:minWidth="0dp"
-                    android:paddingLeft="8dp"
-                    android:paddingRight="8dp"
-                    android:text="HK View"
-                    android:textAllCaps="false"
-                    android:textColor="@color/hkdm_text_primary"
-                    android:textSize="11sp" />
-
-                <Button
                     android:id="@+id/btn_refresh"
                     android:layout_width="wrap_content"
                     android:layout_height="32dp"
@@ -377,7 +363,7 @@
                             android:id="@+id/power_count_text"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="HK transmission lines &amp; pylons (zoom in for towers)"
+                            android:text="HK transmission lines &amp; pylons (towers at zoom &gt; 11)"
                             android:textColor="@color/hkdm_text_secondary"
                             android:textSize="10sp" />
                     </LinearLayout>
@@ -535,6 +521,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
                 android:background="@drawable/bg_card"
                 android:orientation="vertical"
                 android:padding="10dp">
@@ -564,115 +551,83 @@
                         android:textStyle="bold" />
                 </LinearLayout>
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="Convert CAD RFZs or the 2.5 km Prohibition Area directly into ATAK Entry Geofences."
-                    android:textColor="@color/hkdm_text_secondary"
-                    android:textSize="10sp" />
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <Button
-                        android:id="@+id/btn_arm_prohibition"
+                    <LinearLayout
                         android:layout_width="0dp"
-                        android:layout_height="34dp"
-                        android:layout_marginEnd="6dp"
+                        android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_btn_danger"
-                        android:text="Arm 2.5km Prohibition"
-                        android:textAllCaps="false"
-                        android:textColor="@color/hkdm_text_primary"
-                        android:textSize="11sp" />
+                        android:orientation="vertical">
 
-                    <Button
-                        android:id="@+id/btn_arm_nearby"
-                        android:layout_width="0dp"
-                        android:layout_height="34dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_btn_primary"
-                        android:text="Arm Nearby (5 km)"
-                        android:textAllCaps="false"
-                        android:textColor="@color/hkdm_text_primary"
-                        android:textSize="11sp" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Arm All RFZs"
+                            android:textColor="@color/hkdm_text_primary"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="All CAD RFZs + 2.5 km Prohibition Area"
+                            android:textColor="@color/hkdm_text_secondary"
+                            android:textSize="10sp" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/switch_arm_all"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checked="false" />
                 </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="8dp"
+                    android:background="@color/hkdm_border" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
+                    android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <Button
-                        android:id="@+id/btn_arm_all_rfz"
+                    <LinearLayout
                         android:layout_width="0dp"
-                        android:layout_height="34dp"
-                        android:layout_marginEnd="6dp"
+                        android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_btn_neutral"
-                        android:text="Arm All RFZs"
-                        android:textAllCaps="false"
-                        android:textColor="@color/hkdm_text_primary"
-                        android:textSize="11sp" />
+                        android:orientation="vertical">
 
-                    <Button
-                        android:id="@+id/btn_disarm_all"
-                        android:layout_width="0dp"
-                        android:layout_height="34dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_btn_neutral"
-                        android:text="Disarm All"
-                        android:textAllCaps="false"
-                        android:textColor="@color/hkdm_text_secondary"
-                        android:textSize="11sp" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Arm Nearby (5 km)"
+                            android:textColor="@color/hkdm_text_primary"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="RFZs within 5 km of position / map center"
+                            android:textColor="@color/hkdm_text_secondary"
+                            android:textSize="10sp" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/switch_arm_nearby"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checked="false" />
                 </LinearLayout>
-            </LinearLayout>
-
-            <!-- 6. Quick Search (RFZ / Helipads / Paragliding) -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="8dp"
-                android:background="@drawable/bg_card"
-                android:orientation="vertical"
-                android:padding="10dp">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="QUICK SEARCH (RFZ · HELIPADS · PARAGLIDING)"
-                    android:textColor="@color/hkdm_text_secondary"
-                    android:textSize="10sp"
-                    android:textStyle="bold" />
-
-                <EditText
-                    android:id="@+id/search_input"
-                    android:layout_width="match_parent"
-                    android:layout_height="36dp"
-                    android:layout_marginTop="6dp"
-                    android:background="@drawable/bg_btn_neutral"
-                    android:hint="Search e.g. Victoria Harbour, HK18, Ma On Shan..."
-                    android:imeOptions="actionSearch"
-                    android:inputType="text"
-                    android:paddingLeft="8dp"
-                    android:paddingRight="8dp"
-                    android:singleLine="true"
-                    android:textColor="@color/hkdm_text_primary"
-                    android:textColorHint="@color/hkdm_text_secondary"
-                    android:textSize="11sp" />
-
-                <LinearLayout
-                    android:id="@+id/search_results_container"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:orientation="vertical" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

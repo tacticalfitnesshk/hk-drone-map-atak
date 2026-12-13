@@ -58,9 +58,9 @@ public final class HkDroneMapController {
     public static final String KIND_ADSB = "adsb";
     private static final String UID_ADSB_RANGE_RING = "hkdm-adsb-30nm-ring";
 
-    // Render electrical cable tower markers when map resolution <= 22 m/pixel
-    private static final double TOWER_MAX_RESOLUTION_MPP = 22.0;
-    private static final int MAX_VISIBLE_TOWERS = 260;
+    // Render electrical cable tower markers when zoom level > 11 (~70 m/pixel at HK latitude 22.3°N)
+    private static final double TOWER_MAX_RESOLUTION_MPP = 70.0;
+    private static final int MAX_VISIBLE_TOWERS = 600;
 
     public interface FeatureSelectionListener {
         void onFeatureSelected(String kind, String uid);
@@ -287,12 +287,13 @@ public final class HkDroneMapController {
         if (!showRfz) setShowRfz(true);
         if (rfzShapesByUid.isEmpty()) rebuildRfzLayer();
 
+        geoFenceController.disarmAllPluginFences();
         GeoPoint ref = getReferenceLocation();
         double radiusMeters = radiusKm * 1000.0;
         List<Shape> toArm = new ArrayList<>();
         for (RfzZone zone : currentSnapshot.rfzZones) {
             double distM = zone.center.distanceMetersTo(ref.getLatitude(), ref.getLongitude());
-            if (zone.isProhibitionCircle() || distM <= radiusMeters + zone.radiusMeters) {
+            if (distM <= radiusMeters + zone.radiusMeters) {
                 Shape s = rfzShapesByUid.get(zone.uid);
                 if (s != null) toArm.add(s);
             }

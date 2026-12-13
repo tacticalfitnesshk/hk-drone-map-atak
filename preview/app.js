@@ -220,6 +220,10 @@
 
     const badge = document.getElementById('geofence-armed-badge');
     badge.textContent = `${state.armedUids.size} armed`;
+    if (state.armedUids.size === 0) {
+      document.getElementById('toggle-arm-all').checked = false;
+      document.getElementById('toggle-arm-nearby').checked = false;
+    }
     refreshInspectorGeofenceButton();
     evaluateDroneBreach();
   }
@@ -544,8 +548,8 @@
       return;
     }
     const z = map.getZoom();
-    if (z < 14) {
-      hudTowers.textContent = `Lines visible · Zoom to ≥ 14 for ${state.powerTowers.length} towers`;
+    if (z <= 11) {
+      hudTowers.textContent = `Lines visible · Zoom > 11 for ${state.powerTowers.length} towers`;
       return;
     }
     const bounds = map.getBounds();
@@ -575,7 +579,7 @@
             })
           );
         shown++;
-        if (shown >= 350) break;
+        if (shown >= 1250) break;
       }
     }
     hudTowers.textContent = `Showing ${shown} electrical towers in view`;
@@ -847,55 +851,42 @@
     if (document.getElementById('toggle-adsb').checked) refreshAdsb();
   });
 
-  document.getElementById('btn-hk-view').addEventListener('click', () => {
-    map.setView([22.332, 114.135], 11, { animate: true });
-  });
-  document.getElementById('btn-refresh').addEventListener('click', () => loadAllData(true));
-
-  document.getElementById('btn-arm-prohibition').addEventListener('click', () => {
-    document.getElementById('toggle-rfz').checked = true;
-    if (!map.hasLayer(rfzLayerGroup)) rfzLayerGroup.addTo(map);
-    state.armedUids.add(PROHIBITION.uid);
-    applyGeofenceStyles();
-    selectFeature(
-      {
-        uid: PROHIBITION.uid,
-        category: 'PROHIBITION FLIGHT AREA (CAP. 448E)',
-        title: PROHIBITION.name,
-        details:
-          `Center: ${PROHIBITION.lat.toFixed(4)}° N, ${PROHIBITION.lon.toFixed(4)}° E · Radius: 2.5 km (2,500 m)\n` +
-          `Effective: ${PROHIBITION.effective}`,
-        lat: PROHIBITION.lat,
-        lon: PROHIBITION.lon,
-        zoom: 13,
-        geofenceable: true,
-      },
-      true
-    );
+  document.getElementById('btn-refresh').addEventListener('click', () => {
+    loadAllData(true);
+    if (document.getElementById('toggle-adsb').checked) refreshAdsb();
   });
 
-  document.getElementById('btn-arm-nearby').addEventListener('click', () => {
-    document.getElementById('toggle-rfz').checked = true;
-    if (!map.hasLayer(rfzLayerGroup)) rfzLayerGroup.addTo(map);
-    const ref = state.droneMarker ? state.droneMarker.getLatLng() : map.getCenter();
-    state.rfzZones.forEach((z) => {
-      const dist = haversineMeters(ref.lat, ref.lng, z.center[0], z.center[1]);
-      if (z.isProhibition || dist <= 5000 + z.radiusMeters) {
-        state.armedUids.add(z.uid);
-      }
-    });
+  const toggleArmAll = document.getElementById('toggle-arm-all');
+  const toggleArmNearby = document.getElementById('toggle-arm-nearby');
+
+  toggleArmAll.addEventListener('change', (e) => {
+    if (e.target.checked) {
+      toggleArmNearby.checked = false;
+      document.getElementById('toggle-rfz').checked = true;
+      if (!map.hasLayer(rfzLayerGroup)) rfzLayerGroup.addTo(map);
+      state.rfzZones.forEach((z) => state.armedUids.add(z.uid));
+    } else if (!toggleArmNearby.checked) {
+      state.armedUids.clear();
+    }
     applyGeofenceStyles();
   });
 
-  document.getElementById('btn-arm-all').addEventListener('click', () => {
-    document.getElementById('toggle-rfz').checked = true;
-    if (!map.hasLayer(rfzLayerGroup)) rfzLayerGroup.addTo(map);
-    state.rfzZones.forEach((z) => state.armedUids.add(z.uid));
-    applyGeofenceStyles();
-  });
-
-  document.getElementById('btn-disarm-all').addEventListener('click', () => {
-    state.armedUids.clear();
+  toggleArmNearby.addEventListener('change', (e) => {
+    if (e.target.checked) {
+      toggleArmAll.checked = false;
+      document.getElementById('toggle-rfz').checked = true;
+      if (!map.hasLayer(rfzLayerGroup)) rfzLayerGroup.addTo(map);
+      state.armedUids.clear();
+      const ref = state.droneMarker ? state.droneMarker.getLatLng() : map.getCenter();
+      state.rfzZones.forEach((z) => {
+        const dist = haversineMeters(ref.lat, ref.lng, z.center[0], z.center[1]);
+        if (dist <= 5000 + z.radiusMeters) {
+          state.armedUids.add(z.uid);
+        }
+      });
+    } else if (!toggleArmAll.checked) {
+      state.armedUids.clear();
+    }
     applyGeofenceStyles();
   });
 
@@ -936,7 +927,23 @@
 
   document.getElementById('btn-inspector-zoom').addEventListener('click', () => {
     if (!state.selected) {
-      document.getElementById('btn-arm-prohibition').click();
+      document.getElementById('toggle-rfz').checked = true;
+      if (!map.hasLayer(rfzLayerGroup)) rfzLayerGroup.addTo(map);
+      selectFeature(
+        {
+          uid: PROHIBITION.uid,
+          category: 'PROHIBITION FLIGHT AREA (CAP. 448E)',
+          title: PROHIBITION.name,
+          details:
+            `Center: ${PROHIBITION.lat.toFixed(4)}° N, ${PROHIBITION.lon.toFixed(4)}° E · Radius: 2.5 km (2,500 m)\n` +
+            `Effective: ${PROHIBITION.effective}`,
+          lat: PROHIBITION.lat,
+          lon: PROHIBITION.lon,
+          zoom: 13,
+          geofenceable: true,
+        },
+        true
+      );
     } else {
       map.setView([state.selected.lat, state.selected.lon], state.selected.zoom || 13, { animate: true });
     }
@@ -946,99 +953,6 @@
     if (state.selected && state.selected.geofenceable) {
       toggleGeofence(state.selected.uid);
     }
-  });
-
-  // Search
-  document.getElementById('search-input').addEventListener('input', (e) => {
-    const q = e.target.value.trim().toLowerCase();
-    const box = document.getElementById('search-results');
-    box.innerHTML = '';
-    if (!q) return;
-    const matches = [];
-    for (const z of state.rfzZones) {
-      if (z.name.toLowerCase().includes(q)) {
-        matches.push({
-          label: `${z.isProhibition ? '[PROHIB]' : '[RFZ]'} ${z.name}`,
-          onClick: () => {
-            document.getElementById('toggle-rfz').checked = true;
-            if (!map.hasLayer(rfzLayerGroup)) rfzLayerGroup.addTo(map);
-            selectFeature(
-              {
-                uid: z.uid,
-                category: z.isProhibition ? 'PROHIBITION FLIGHT AREA (CAP. 448E)' : 'CAD RESTRICTED FLYING ZONE (RFZ)',
-                title: z.name,
-                details: z.isProhibition
-                  ? `Center: ${z.center[0]}° N, ${z.center[1]}° E · Radius: 2.5 km`
-                  : `Effective: ${z.effective || 'Active today'}\nAuthority: ${z.authority}`,
-                lat: z.center[0],
-                lon: z.center[1],
-                zoom: 13,
-                geofenceable: true,
-              },
-              true
-            );
-          },
-        });
-      }
-      if (matches.length >= 8) break;
-    }
-    for (const h of state.helipads) {
-      if (matches.length >= 8) break;
-      if (`${h.name} ${h.localCode}`.toLowerCase().includes(q)) {
-        matches.push({
-          label: `[HELI] ${h.localCode ? `${h.localCode} · ` : ''}${h.name}`,
-          onClick: () => {
-            document.getElementById('toggle-helipads').checked = true;
-            if (!map.hasLayer(helipadLayerGroup)) helipadLayerGroup.addTo(map);
-            selectFeature(
-              {
-                uid: h.uid,
-                category: 'HONG KONG HELIPAD (KML)',
-                title: h.localCode ? `${h.localCode} — ${h.name}` : h.name,
-                details: `Type: ${h.type} · Elev: ${h.elevFt != null ? `${h.elevFt} ft` : 'N/A'}\nCoords: ${h.lat}, ${h.lon}`,
-                lat: h.lat,
-                lon: h.lon,
-                zoom: 15,
-                geofenceable: false,
-              },
-              true
-            );
-          },
-        });
-      }
-    }
-    for (const pg of state.paraglidingAreas) {
-      if (matches.length >= 8) break;
-      if (`${pg.nameEn} ${pg.nameTc}`.toLowerCase().includes(q)) {
-        matches.push({
-          label: `[PARA] ${pg.nameEn} (${pg.nameTc})`,
-          onClick: () => {
-            document.getElementById('toggle-paragliding').checked = true;
-            if (!map.hasLayer(paraglidingLayerGroup)) paraglidingLayerGroup.addTo(map);
-            selectFeature(
-              {
-                uid: pg.uid,
-                category: 'CAD PARAGLIDING ACTIVITY AREA',
-                title: `${pg.nameEn} (${pg.nameTc})`,
-                details: `Altitude: ${pg.alt}\n${pg.remarks}`,
-                lat: pg.center[0],
-                lon: pg.center[1],
-                zoom: 13,
-                geofenceable: true,
-              },
-              true
-            );
-          },
-        });
-      }
-    }
-    matches.forEach((m) => {
-      const btn = document.createElement('button');
-      btn.className = 'search-row';
-      btn.textContent = m.label;
-      btn.addEventListener('click', m.onClick);
-      box.appendChild(btn);
-    });
   });
 
   // Time Simulator Controls

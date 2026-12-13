@@ -3,8 +3,6 @@ package com.atakmap.android.hkdronemap.plugin.ui;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -75,15 +73,16 @@ public final class HkDronePaneController {
     private final LinearLayout adsbKeyRow;
     private final EditText adsbApiKeyInput;
 
+    private final Switch switchArmAll;
+    private final Switch switchArmNearby;
+    private boolean updatingFenceSwitches = false;
+
     private final TextView inspectorCategory;
     private final TextView inspectorTitle;
     private final TextView inspectorDetails;
     private final Button btnInspectorZoom;
     private final Button btnInspectorGeofence;
     private final Button btnInspectorAtakEdit;
-
-    private final EditText searchInput;
-    private final LinearLayout searchResultsContainer;
 
     private DroneMapSnapshot latestSnapshot;
     private AdsbSnapshot latestAdsbSnapshot;
@@ -132,15 +131,15 @@ public final class HkDronePaneController {
         adsbKeyRow = rootView.findViewById(R.id.adsb_key_row);
         adsbApiKeyInput = rootView.findViewById(R.id.adsb_api_key_input);
 
+        switchArmAll = rootView.findViewById(R.id.switch_arm_all);
+        switchArmNearby = rootView.findViewById(R.id.switch_arm_nearby);
+
         inspectorCategory = rootView.findViewById(R.id.inspector_category);
         inspectorTitle = rootView.findViewById(R.id.inspector_title);
         inspectorDetails = rootView.findViewById(R.id.inspector_details);
         btnInspectorZoom = rootView.findViewById(R.id.btn_inspector_zoom);
         btnInspectorGeofence = rootView.findViewById(R.id.btn_inspector_geofence);
         btnInspectorAtakEdit = rootView.findViewById(R.id.btn_inspector_atak_edit);
-
-        searchInput = rootView.findViewById(R.id.search_input);
-        searchResultsContainer = rootView.findViewById(R.id.search_results_container);
 
         wireControls();
 
@@ -192,31 +191,40 @@ public final class HkDronePaneController {
             }
         });
 
-        rootView.findViewById(R.id.btn_hk_overview).setOnClickListener(v ->
-                mapController.panToHongKongOverview());
-
-        rootView.findViewById(R.id.btn_arm_prohibition).setOnClickListener(v -> {
-            boolean ok = mapController.armProhibitionCircle();
-            switchRfz.setChecked(true);
-            selectFeature(HkDroneMapController.KIND_RFZ, RfzZone.PROHIBITION_UID, true);
-            showToast(ok ? "Armed 2.5 km Prohibition Area Geofence" : "Prohibition Area unavailable");
+        switchArmAll.setOnCheckedChangeListener((b, checked) -> {
+            if (updatingFenceSwitches) return;
+            updatingFenceSwitches = true;
+            try {
+                if (checked) {
+                    switchArmNearby.setChecked(false);
+                    switchRfz.setChecked(true);
+                    int n = mapController.armAllRfzs();
+                    showToast("Armed all " + n + " RFZ + Prohibition geofences");
+                } else if (!switchArmNearby.isChecked()) {
+                    int n = mapController.disarmAllGeoFences();
+                    showToast("Disarmed " + n + " RFZ geofences");
+                }
+            } finally {
+                updatingFenceSwitches = false;
+            }
         });
 
-        rootView.findViewById(R.id.btn_arm_nearby).setOnClickListener(v -> {
-            switchRfz.setChecked(true);
-            int n = mapController.armNearbyRfzs(5.0);
-            showToast("Armed " + n + " nearby RFZ geofences (within 5 km)");
-        });
-
-        rootView.findViewById(R.id.btn_arm_all_rfz).setOnClickListener(v -> {
-            switchRfz.setChecked(true);
-            int n = mapController.armAllRfzs();
-            showToast("Armed " + n + " CAD RFZ + Prohibition geofences");
-        });
-
-        rootView.findViewById(R.id.btn_disarm_all).setOnClickListener(v -> {
-            int n = mapController.disarmAllGeoFences();
-            showToast("Disarmed " + n + " HK Drone Map geofences");
+        switchArmNearby.setOnCheckedChangeListener((b, checked) -> {
+            if (updatingFenceSwitches) return;
+            updatingFenceSwitches = true;
+            try {
+                if (checked) {
+                    switchArmAll.setChecked(false);
+                    switchRfz.setChecked(true);
+                    int n = mapController.armNearbyRfzs(5.0);
+                    showToast("Armed " + n + " nearby RFZ geofences (within 5 km)");
+                } else if (!switchArmAll.isChecked()) {
+                    int n = mapController.disarmAllGeoFences();
+                    showToast("Disarmed " + n + " RFZ geofences");
+                }
+            } finally {
+                updatingFenceSwitches = false;
+            }
         });
 
         btnInspectorZoom.setOnClickListener(v -> {
@@ -240,14 +248,6 @@ public final class HkDronePaneController {
                 geoFenceController.openNativeGeoFenceEditor(selectedUid);
             }
         });
-
-        searchInput.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
-                renderSearchResults(s != null ? s.toString() : "");
-            }
-            @Override public void afterTextChanged(Editable s) {}
-        });
     }
 
     public void onSnapshotUpdated(DroneMapSnapshot snapshot) {
@@ -270,7 +270,7 @@ public final class HkDronePaneController {
             helipadCountText.setText(String.format(Locale.US,
                     "%d HK Helipads (Helipads.kml)", snapshot.helipads.size()));
             powerCountText.setText(String.format(Locale.US,
-                    "%d overhead lines · %d cable towers (zoom in for towers)",
+                    "%d overhead lines · %d cable towers (zoom > 11)",
                     snapshot.powerLines.size(), snapshot.powerTowers.size()));
             paraglidingCountText.setText(String.format(Locale.US,
                     "%d CAD Paragliding Areas (%s)",
@@ -279,10 +279,6 @@ public final class HkDronePaneController {
 
             if (selectedKind != null && selectedUid != null) {
                 selectFeature(selectedKind, selectedUid, false);
-            }
-            String q = searchInput.getText() != null ? searchInput.getText().toString() : "";
-            if (!q.trim().isEmpty()) {
-                renderSearchResults(q);
             }
         });
     }
@@ -496,87 +492,16 @@ public final class HkDronePaneController {
         geofenceArmedBadge.setText(count + " armed");
         geofenceArmedBadge.setTextColor(pluginContext.getResources().getColor(
                 count > 0 ? R.color.hkdm_yellow_text : R.color.hkdm_text_secondary));
+        if (count == 0) {
+            updatingFenceSwitches = true;
+            try {
+                switchArmAll.setChecked(false);
+                switchArmNearby.setChecked(false);
+            } finally {
+                updatingFenceSwitches = false;
+            }
+        }
         refreshInspectorGeofenceButtons();
-    }
-
-    private void renderSearchResults(String rawQuery) {
-        searchResultsContainer.removeAllViews();
-        String q = rawQuery.trim().toLowerCase(Locale.US);
-        if (q.isEmpty() || latestSnapshot == null) return;
-
-        int shown = 0;
-        final int maxResults = 8;
-
-        for (RfzZone z : latestSnapshot.rfzZones) {
-            if (shown >= maxResults) break;
-            if (z.name.toLowerCase(Locale.US).contains(q)) {
-                addSearchRow(z.isProhibitionCircle() ? "[PROHIB]" : "[RFZ]",
-                        z.name, HkDroneMapController.KIND_RFZ, z.uid);
-                shown++;
-            }
-        }
-        for (HelipadItem h : latestSnapshot.helipads) {
-            if (shown >= maxResults) break;
-            String hay = (h.name + " " + h.localCode).toLowerCase(Locale.US);
-            if (hay.contains(q)) {
-                addSearchRow("[HELI]",
-                        h.localCode.isEmpty() ? h.name : (h.localCode + " · " + h.name),
-                        HkDroneMapController.KIND_HELIPAD, h.uid);
-                shown++;
-            }
-        }
-        for (ParaglidingArea p : latestSnapshot.paraglidingAreas) {
-            if (shown >= maxResults) break;
-            String hay = (p.nameEn + " " + p.nameTc).toLowerCase(Locale.US);
-            if (hay.contains(q)) {
-                addSearchRow("[PARA]", p.getDisplayName(),
-                        HkDroneMapController.KIND_PARAGLIDING, p.uid);
-                shown++;
-            }
-        }
-        if (latestAdsbSnapshot != null) {
-            for (AdsbAircraft ac : latestAdsbSnapshot.aircraft) {
-                if (shown >= maxResults) break;
-                String hay = (ac.callsign + " " + ac.registration + " " + ac.hex + " " + ac.aircraftType).toLowerCase(Locale.US);
-                if (hay.contains(q)) {
-                    addSearchRow("[ADSB]",
-                            ac.getDisplayLabel() + " · " + ac.getAltitudeText(),
-                            HkDroneMapController.KIND_ADSB, ac.uid);
-                    shown++;
-                }
-            }
-        }
-
-        if (shown == 0) {
-            TextView empty = new TextView(pluginContext);
-            empty.setText("No matching RFZ, Helipad, or Paragliding area.");
-            empty.setTextColor(pluginContext.getResources().getColor(R.color.hkdm_text_secondary));
-            empty.setTextSize(11f);
-            searchResultsContainer.addView(empty);
-        }
-    }
-
-    private void addSearchRow(String tag, String title, String kind, String uid) {
-        Button row = new Button(pluginContext);
-        row.setText(tag + " " + title);
-        row.setAllCaps(false);
-        row.setTextSize(11f);
-        row.setTextColor(pluginContext.getResources().getColor(R.color.hkdm_text_primary));
-        row.setBackgroundResource(R.drawable.bg_btn_neutral);
-        row.setPadding(12, 8, 12, 8);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = 4;
-        row.setLayoutParams(lp);
-        row.setOnClickListener(v -> {
-            if (HkDroneMapController.KIND_RFZ.equals(kind)) switchRfz.setChecked(true);
-            if (HkDroneMapController.KIND_HELIPAD.equals(kind)) switchHelipads.setChecked(true);
-            if (HkDroneMapController.KIND_PARAGLIDING.equals(kind)) switchParagliding.setChecked(true);
-            if (HkDroneMapController.KIND_ADSB.equals(kind)) switchAdsb.setChecked(true);
-            selectFeature(kind, uid, true);
-        });
-        searchResultsContainer.addView(row);
     }
 
     private void showToast(String msg) {

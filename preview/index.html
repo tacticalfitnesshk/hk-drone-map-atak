@@ -39,7 +39,7 @@
         <span class="hud-sep">|</span>
         <span id="hud-zoom">Zoom 11</span>
         <span class="hud-sep">|</span>
-        <span id="hud-towers">Zoom ≥ 14 to display electrical cable towers</span>
+        <span id="hud-towers">Zoom &gt; 11 to display electrical cable towers</span>
       </div>
     </div>
 
@@ -98,7 +98,6 @@
             <div id="sync-status-text" class="sync-status">Syncing live CAD RFZ &amp; HKO...</div>
           </div>
           <div class="sync-actions">
-            <button id="btn-hk-view" class="btn neutral">HK View</button>
             <button id="btn-refresh" class="btn primary">Refresh</button>
           </div>
         </section>
@@ -178,16 +177,28 @@
             <span class="section-label yellow">RFZ DIRECT GEOFENCE (ATAK NATIVE)</span>
             <span id="geofence-armed-badge" class="armed-badge">0 armed</span>
           </div>
-          <p class="hint">
-            Convert CAD RFZs or the 2.5 km Prohibition Area directly into active Entry Geofences. Drag the simulated drone marker to test live breach alerts.
-          </p>
-          <div class="btn-grid">
-            <button id="btn-arm-prohibition" class="btn danger">Arm 2.5km Prohibition</button>
-            <button id="btn-arm-nearby" class="btn primary">Arm Nearby (5 km)</button>
-            <button id="btn-arm-all" class="btn neutral">Arm All RFZs</button>
-            <button id="btn-disarm-all" class="btn neutral muted">Disarm All</button>
-          </div>
-          <div class="drone-sim-row btn-grid">
+
+          <label class="toggle-row">
+            <span class="toggle-meta">
+              <span class="toggle-title">Arm All RFZs</span>
+              <span class="toggle-sub">All CAD RFZs + 2.5 km Prohibition Area</span>
+            </span>
+            <input id="toggle-arm-all" type="checkbox" />
+          </label>
+
+          <div class="divider"></div>
+
+          <label class="toggle-row">
+            <span class="toggle-meta">
+              <span class="toggle-title">Arm Nearby (5 km)</span>
+              <span class="toggle-sub">RFZs within 5 km of position / map center</span>
+            </span>
+            <input id="toggle-arm-nearby" type="checkbox" />
+          </label>
+
+          <div class="divider"></div>
+
+          <div class="drone-sim-row btn-grid" style="margin-top:8px;">
             <button id="btn-toggle-drone" class="btn primary">
               Deploy Test UAS
             </button>
@@ -195,14 +206,6 @@
               Test Breach Alert
             </button>
           </div>
-        </section>
-
-        <!-- 6. Quick Search -->
-        <section class="card">
-          <div class="section-label">QUICK SEARCH (RFZ · HELIPADS · PARAGLIDING)</div>
-          <input id="search-input" class="search-input" type="text"
-                 placeholder="Search e.g. Prohibition, Victoria Harbour, HK18, Ma On Shan..." />
-          <div id="search-results" class="search-results"></div>
         </section>
       </div>
     </aside>
