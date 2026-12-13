@@ -306,6 +306,21 @@ html, body {
   font-weight: 700;
   color: var(--yellow-text);
 }
+.all-layers-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.all-layers-toggle input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
 
 .toggle-row {
   display: flex;

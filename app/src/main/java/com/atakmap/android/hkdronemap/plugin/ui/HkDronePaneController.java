@@ -65,11 +65,13 @@ public final class HkDronePaneController {
     private final TextView adsbCountText;
     private final TextView geofenceArmedBadge;
 
+    private final Switch switchAllLayers;
     private final Switch switchRfz;
     private final Switch switchHelipads;
     private final Switch switchPower;
     private final Switch switchParagliding;
     private final Switch switchAdsb;
+    private boolean updatingLayerSwitches = false;
     private final LinearLayout adsbKeyRow;
     private final EditText adsbApiKeyInput;
 
@@ -123,6 +125,7 @@ public final class HkDronePaneController {
         adsbCountText = rootView.findViewById(R.id.adsb_count_text);
         geofenceArmedBadge = rootView.findViewById(R.id.geofence_armed_badge);
 
+        switchAllLayers = rootView.findViewById(R.id.switch_all_layers);
         switchRfz = rootView.findViewById(R.id.switch_rfz);
         switchHelipads = rootView.findViewById(R.id.switch_helipads);
         switchPower = rootView.findViewById(R.id.switch_power);
@@ -159,22 +162,49 @@ public final class HkDronePaneController {
         switchPower.setChecked(mapController.isShowPowerGrid());
         switchParagliding.setChecked(mapController.isShowParagliding());
         switchAdsb.setChecked(mapController.isShowAdsb());
+        syncAllLayersSwitch();
         adsbKeyRow.setVisibility(mapController.isShowAdsb() ? View.VISIBLE : View.GONE);
         adsbApiKeyInput.setText(repository.getAirplanesLiveApiKey());
 
-        switchRfz.setOnCheckedChangeListener((b, checked) -> mapController.setShowRfz(checked));
-        switchHelipads.setOnCheckedChangeListener((b, checked) -> mapController.setShowHelipads(checked));
-        switchPower.setOnCheckedChangeListener((b, checked) -> mapController.setShowPowerGrid(checked));
-        switchParagliding.setOnCheckedChangeListener((b, checked) -> mapController.setShowParagliding(checked));
-        switchAdsb.setOnCheckedChangeListener((b, checked) -> {
-            mapController.setShowAdsb(checked);
-            repository.setAdsbPollingEnabled(checked);
-            adsbKeyRow.setVisibility(checked ? View.VISIBLE : View.GONE);
-            if (checked) {
-                adsbCountText.setText("Fetching live ADS-B (30 nm HK)...");
-            } else {
-                adsbCountText.setText("airplanes.live API · 30 nm radius · 10s refresh");
+        switchAllLayers.setOnCheckedChangeListener((b, checked) -> {
+            if (updatingLayerSwitches) return;
+            updatingLayerSwitches = true;
+            try {
+                switchRfz.setChecked(checked);
+                switchHelipads.setChecked(checked);
+                switchPower.setChecked(checked);
+                switchParagliding.setChecked(checked);
+                switchAdsb.setChecked(checked);
+                applyLayerStates(checked, checked, checked, checked, checked);
+            } finally {
+                updatingLayerSwitches = false;
             }
+        });
+
+        switchRfz.setOnCheckedChangeListener((b, checked) -> {
+            if (updatingLayerSwitches) return;
+            mapController.setShowRfz(checked);
+            syncAllLayersSwitch();
+        });
+        switchHelipads.setOnCheckedChangeListener((b, checked) -> {
+            if (updatingLayerSwitches) return;
+            mapController.setShowHelipads(checked);
+            syncAllLayersSwitch();
+        });
+        switchPower.setOnCheckedChangeListener((b, checked) -> {
+            if (updatingLayerSwitches) return;
+            mapController.setShowPowerGrid(checked);
+            syncAllLayersSwitch();
+        });
+        switchParagliding.setOnCheckedChangeListener((b, checked) -> {
+            if (updatingLayerSwitches) return;
+            mapController.setShowParagliding(checked);
+            syncAllLayersSwitch();
+        });
+        switchAdsb.setOnCheckedChangeListener((b, checked) -> {
+            if (updatingLayerSwitches) return;
+            applyAdsbToggle(checked);
+            syncAllLayersSwitch();
         });
 
         rootView.findViewById(R.id.btn_save_adsb_key).setOnClickListener(v -> {
@@ -248,6 +278,39 @@ public final class HkDronePaneController {
                 geoFenceController.openNativeGeoFenceEditor(selectedUid);
             }
         });
+    }
+
+    private void applyLayerStates(boolean rfz, boolean helipads, boolean power, boolean paragliding, boolean adsb) {
+        mapController.setShowRfz(rfz);
+        mapController.setShowHelipads(helipads);
+        mapController.setShowPowerGrid(power);
+        mapController.setShowParagliding(paragliding);
+        applyAdsbToggle(adsb);
+    }
+
+    private void applyAdsbToggle(boolean checked) {
+        mapController.setShowAdsb(checked);
+        repository.setAdsbPollingEnabled(checked);
+        adsbKeyRow.setVisibility(checked ? View.VISIBLE : View.GONE);
+        if (checked) {
+            adsbCountText.setText("Fetching live ADS-B (30 nm HK)...");
+        } else {
+            adsbCountText.setText("airplanes.live API · 30 nm radius · 10s refresh");
+        }
+    }
+
+    private void syncAllLayersSwitch() {
+        boolean anyOn = switchRfz.isChecked()
+                || switchHelipads.isChecked()
+                || switchPower.isChecked()
+                || switchParagliding.isChecked()
+                || switchAdsb.isChecked();
+        updatingLayerSwitches = true;
+        try {
+            switchAllLayers.setChecked(anyOn);
+        } finally {
+            updatingLayerSwitches = false;
+        }
     }
 
     public void onSnapshotUpdated(DroneMapSnapshot snapshot) {

@@ -223,13 +223,36 @@
                 android:orientation="vertical"
                 android:padding="10dp">
 
-                <TextView
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="MAP LAYERS"
-                    android:textColor="@color/hkdm_accent"
-                    android:textSize="10sp"
-                    android:textStyle="bold" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="MAP LAYERS"
+                        android:textColor="@color/hkdm_accent"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:text="All"
+                        android:textColor="@color/hkdm_text_secondary"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+
+                    <Switch
+                        android:id="@+id/switch_all_layers"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checked="true" />
+                </LinearLayout>
 
                 <!-- Toggle 1: CAD RFZ + 2.5 km Prohibition Area -->
                 <LinearLayout

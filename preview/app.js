@@ -922,9 +922,35 @@
   }
 
   // --- Wire UI Controls ---
+  const layerToggleIds = ['toggle-rfz', 'toggle-helipads', 'toggle-power', 'toggle-paragliding', 'toggle-adsb'];
+  const toggleAllLayers = document.getElementById('toggle-all-layers');
+  let syncingAllLayers = false;
+
+  function syncAllLayersCheckbox() {
+    if (syncingAllLayers) return;
+    toggleAllLayers.checked = layerToggleIds.some((id) => document.getElementById(id).checked);
+  }
+
+  toggleAllLayers.addEventListener('change', (e) => {
+    const checked = e.target.checked;
+    syncingAllLayers = true;
+    try {
+      layerToggleIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el.checked !== checked) {
+          el.checked = checked;
+          el.dispatchEvent(new Event('change'));
+        }
+      });
+    } finally {
+      syncingAllLayers = false;
+    }
+  });
+
   document.getElementById('toggle-rfz').addEventListener('change', (e) => {
     if (e.target.checked) rfzLayerGroup.addTo(map);
     else map.removeLayer(rfzLayerGroup);
+    syncAllLayersCheckbox();
   });
   document.getElementById('toggle-helipads').addEventListener('change', (e) => {
     if (e.target.checked) {
@@ -934,13 +960,16 @@
       map.removeLayer(helipadLayerGroup);
       helipadLayerGroup.clearLayers();
     }
+    syncAllLayersCheckbox();
   });
   document.getElementById('toggle-power').addEventListener('change', () => {
     refreshVisibleTowers();
+    syncAllLayersCheckbox();
   });
   document.getElementById('toggle-paragliding').addEventListener('change', (e) => {
     if (e.target.checked) paraglidingLayerGroup.addTo(map);
     else map.removeLayer(paraglidingLayerGroup);
+    syncAllLayersCheckbox();
   });
 
   const adsbKeyInput = document.getElementById('adsb-api-key-input');
@@ -959,6 +988,7 @@
       if (state.adsbTimer) { clearInterval(state.adsbTimer); state.adsbTimer = null; }
       document.getElementById('adsb-count-text').textContent = 'airplanes.live API · 30 nm radius · 10s refresh';
     }
+    syncAllLayersCheckbox();
   });
   document.getElementById('btn-save-adsb-key').addEventListener('click', () => {
     state.adsbApiKey = adsbKeyInput.value.trim();
