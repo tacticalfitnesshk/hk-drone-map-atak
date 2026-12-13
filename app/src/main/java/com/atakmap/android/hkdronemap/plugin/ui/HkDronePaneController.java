@@ -19,6 +19,8 @@ import com.atakmap.android.hkdronemap.plugin.R;
 import com.atakmap.android.hkdronemap.plugin.data.HkDroneRepository;
 import com.atakmap.android.hkdronemap.plugin.map.HkDroneMapController;
 import com.atakmap.android.hkdronemap.plugin.map.RfzGeoFenceController;
+import com.atakmap.android.hkdronemap.plugin.model.AdsbAircraft;
+import com.atakmap.android.hkdronemap.plugin.model.AdsbSnapshot;
 import com.atakmap.android.hkdronemap.plugin.model.DaylightStatus;
 import com.atakmap.android.hkdronemap.plugin.model.DroneMapSnapshot;
 import com.atakmap.android.hkdronemap.plugin.model.HelipadItem;
@@ -62,12 +64,16 @@ public final class HkDronePaneController {
     private final TextView helipadCountText;
     private final TextView powerCountText;
     private final TextView paraglidingCountText;
+    private final TextView adsbCountText;
     private final TextView geofenceArmedBadge;
 
     private final Switch switchRfz;
     private final Switch switchHelipads;
     private final Switch switchPower;
     private final Switch switchParagliding;
+    private final Switch switchAdsb;
+    private final LinearLayout adsbKeyRow;
+    private final EditText adsbApiKeyInput;
 
     private final TextView inspectorCategory;
     private final TextView inspectorTitle;
@@ -80,6 +86,7 @@ public final class HkDronePaneController {
     private final LinearLayout searchResultsContainer;
 
     private DroneMapSnapshot latestSnapshot;
+    private AdsbSnapshot latestAdsbSnapshot;
     private String selectedKind;
     private String selectedUid;
     private double selectedLat = RfzZone.PROHIBITION_CENTER_LAT;
@@ -114,12 +121,16 @@ public final class HkDronePaneController {
         helipadCountText = rootView.findViewById(R.id.helipad_count_text);
         powerCountText = rootView.findViewById(R.id.power_count_text);
         paraglidingCountText = rootView.findViewById(R.id.paragliding_count_text);
+        adsbCountText = rootView.findViewById(R.id.adsb_count_text);
         geofenceArmedBadge = rootView.findViewById(R.id.geofence_armed_badge);
 
         switchRfz = rootView.findViewById(R.id.switch_rfz);
         switchHelipads = rootView.findViewById(R.id.switch_helipads);
         switchPower = rootView.findViewById(R.id.switch_power);
         switchParagliding = rootView.findViewById(R.id.switch_paragliding);
+        switchAdsb = rootView.findViewById(R.id.switch_adsb);
+        adsbKeyRow = rootView.findViewById(R.id.adsb_key_row);
+        adsbApiKeyInput = rootView.findViewById(R.id.adsb_api_key_input);
 
         inspectorCategory = rootView.findViewById(R.id.inspector_category);
         inspectorTitle = rootView.findViewById(R.id.inspector_title);
@@ -148,15 +159,37 @@ public final class HkDronePaneController {
         switchHelipads.setChecked(mapController.isShowHelipads());
         switchPower.setChecked(mapController.isShowPowerGrid());
         switchParagliding.setChecked(mapController.isShowParagliding());
+        switchAdsb.setChecked(mapController.isShowAdsb());
+        adsbKeyRow.setVisibility(mapController.isShowAdsb() ? View.VISIBLE : View.GONE);
+        adsbApiKeyInput.setText(repository.getAirplanesLiveApiKey());
 
         switchRfz.setOnCheckedChangeListener((b, checked) -> mapController.setShowRfz(checked));
         switchHelipads.setOnCheckedChangeListener((b, checked) -> mapController.setShowHelipads(checked));
         switchPower.setOnCheckedChangeListener((b, checked) -> mapController.setShowPowerGrid(checked));
         switchParagliding.setOnCheckedChangeListener((b, checked) -> mapController.setShowParagliding(checked));
+        switchAdsb.setOnCheckedChangeListener((b, checked) -> {
+            mapController.setShowAdsb(checked);
+            repository.setAdsbPollingEnabled(checked);
+            adsbKeyRow.setVisibility(checked ? View.VISIBLE : View.GONE);
+            if (checked) {
+                adsbCountText.setText("Fetching live ADS-B (30 nm HK)...");
+            } else {
+                adsbCountText.setText("airplanes.live API · 30 nm radius · 10s refresh");
+            }
+        });
+
+        rootView.findViewById(R.id.btn_save_adsb_key).setOnClickListener(v -> {
+            String key = adsbApiKeyInput.getText() != null ? adsbApiKeyInput.getText().toString().trim() : "";
+            repository.setAirplanesLiveApiKey(key);
+            showToast(key.isEmpty() ? "Cleared airplanes.live key (using open fallback)" : "Saved airplanes.live API key");
+        });
 
         rootView.findViewById(R.id.btn_refresh).setOnClickListener(v -> {
-            syncStatusText.setText("Refreshing CAD RFZ & HKO...");
+            syncStatusText.setText("Refreshing CAD RFZ, HKO & ADS-B...");
             repository.refreshNow();
+            if (mapController.isShowAdsb()) {
+                repository.refreshAdsbNow();
+            }
         });
 
         rootView.findViewById(R.id.btn_hk_overview).setOnClickListener(v ->
@@ -257,6 +290,26 @@ public final class HkDronePaneController {
     public void onDaylightTick(DaylightStatus status) {
         if (status == null) return;
         mainHandler.post(() -> updateDaylightBanner(status));
+    }
+
+    public void onAdsbUpdated(AdsbSnapshot snapshot) {
+        if (snapshot == null) return;
+        this.latestAdsbSnapshot = snapshot;
+        mainHandler.post(() -> {
+            if (!mapController.isShowAdsb()) return;
+            if (!snapshot.errorMessage.isEmpty() && snapshot.aircraft.isEmpty()) {
+                adsbCountText.setText(snapshot.errorMessage);
+            } else {
+                int total = snapshot.aircraft.size();
+                int low = snapshot.getLowAltitudeCount();
+                adsbCountText.setText(String.format(Locale.US,
+                        "%d aircraft (%d ≤3000ft) · 30 nm HK · %s",
+                        total, low, snapshot.sourceName));
+            }
+            if (HkDroneMapController.KIND_ADSB.equals(selectedKind) && selectedUid != null) {
+                selectFeature(selectedKind, selectedUid, false);
+            }
+        });
     }
 
     private void updateDaylightBanner(DaylightStatus status) {
@@ -376,6 +429,43 @@ public final class HkDronePaneController {
                         "Operating Altitude: %s\nCenter: %.5f° N, %.5f° E (%d vertices)\n%s",
                         p.operatingAltitude, p.center.lat, p.center.lon, p.vertices.size(), p.remarks));
                 btnInspectorZoom.setText("Zoom");
+            } else if (HkDroneMapController.KIND_ADSB.equals(kind)) {
+                AdsbAircraft ac = latestAdsbSnapshot != null ? latestAdsbSnapshot.findByUid(uid) : null;
+                if (ac == null) return;
+                selectedLat = ac.lat;
+                selectedLon = ac.lon;
+                selectedZoomMpp = 12.0;
+                inspectorCategory.setText(ac.isHelicopter()
+                        ? "LIVE ADS-B HELICOPTER (30 NM HK)"
+                        : (ac.isLowAltitude() ? "LIVE ADS-B AIRCRAFT · LOW ALTITUDE" : "LIVE ADS-B AIRCRAFT (30 NM HK)"));
+                String title = ac.getDisplayLabel();
+                if (!ac.registration.isEmpty() && !ac.registration.equals(title)) {
+                    title = title + " (" + ac.registration + ")";
+                }
+                inspectorTitle.setText(title);
+                String spd = Double.isNaN(ac.groundSpeedKt) ? "N/A"
+                        : String.format(Locale.US, "%.0f kt", ac.groundSpeedKt);
+                String trk = Double.isNaN(ac.trackDeg) ? "N/A"
+                        : String.format(Locale.US, "%03.0f°", ac.trackDeg);
+                String typeInfo = ac.aircraftType.isEmpty() ? "Unknown"
+                        : (ac.description.isEmpty() ? ac.aircraftType : (ac.aircraftType + " · " + ac.description));
+                inspectorDetails.setText(String.format(Locale.US,
+                        "Type: %s · Cat: %s · ICAO: %s\n"
+                                + "Alt: %s · V/S: %s\n"
+                                + "Speed: %s · Track: %s · Squawk: %s\n"
+                                + "Dist from HK: %.1f nm · Coords: %.4f° N, %.4f° E\n"
+                                + "Feed: %s",
+                        typeInfo,
+                        ac.category.isEmpty() ? "N/A" : ac.category,
+                        ac.hex,
+                        ac.getAltitudeText(),
+                        ac.getVerticalRateText(),
+                        spd, trk,
+                        ac.squawk.isEmpty() ? "N/A" : ac.squawk,
+                        ac.distanceNmFromHk,
+                        ac.lat, ac.lon,
+                        latestAdsbSnapshot != null ? latestAdsbSnapshot.sourceName : "airplanes.live"));
+                btnInspectorZoom.setText("Zoom");
             }
 
             btnInspectorGeofence.setVisibility(geofenceable ? View.VISIBLE : View.GONE);
@@ -444,6 +534,18 @@ public final class HkDronePaneController {
                 shown++;
             }
         }
+        if (latestAdsbSnapshot != null) {
+            for (AdsbAircraft ac : latestAdsbSnapshot.aircraft) {
+                if (shown >= maxResults) break;
+                String hay = (ac.callsign + " " + ac.registration + " " + ac.hex + " " + ac.aircraftType).toLowerCase(Locale.US);
+                if (hay.contains(q)) {
+                    addSearchRow("[ADSB]",
+                            ac.getDisplayLabel() + " · " + ac.getAltitudeText(),
+                            HkDroneMapController.KIND_ADSB, ac.uid);
+                    shown++;
+                }
+            }
+        }
 
         if (shown == 0) {
             TextView empty = new TextView(pluginContext);
@@ -471,6 +573,7 @@ public final class HkDronePaneController {
             if (HkDroneMapController.KIND_RFZ.equals(kind)) switchRfz.setChecked(true);
             if (HkDroneMapController.KIND_HELIPAD.equals(kind)) switchHelipads.setChecked(true);
             if (HkDroneMapController.KIND_PARAGLIDING.equals(kind)) switchParagliding.setChecked(true);
+            if (HkDroneMapController.KIND_ADSB.equals(kind)) switchAdsb.setChecked(true);
             selectFeature(kind, uid, true);
         });
         searchResultsContainer.addView(row);

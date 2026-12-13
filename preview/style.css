@@ -324,6 +324,18 @@ html, body {
 .swatch.heli { background: #38bdf8; }
 .swatch.power { background: #f97316; }
 .swatch.pg { background: #22d3ee; }
+.swatch.adsb { background: #a3e635; }
+
+.adsb-key-row {
+  margin-top: 6px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.adsb-key-row .search-input {
+  margin-top: 0;
+  flex: 1;
+}
 
 .toggle-meta {
   flex: 1;
@@ -516,4 +528,12 @@ html, body {
   background: #dc2626;
   border-color: #facc15;
   box-shadow: 0 0 14px rgba(250, 204, 21, 0.95);
+}
+.adsb-icon {
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.85));
 }

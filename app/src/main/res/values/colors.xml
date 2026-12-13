@@ -27,4 +27,5 @@
     <color name="hkdm_heli_swatch">#38BDF8</color>
     <color name="hkdm_power_swatch">#F97316</color>
     <color name="hkdm_pg_swatch">#22D3EE</color>
+    <color name="hkdm_adsb_swatch">#A3E635</color>
 </resources>

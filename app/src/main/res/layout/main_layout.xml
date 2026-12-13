@@ -438,6 +438,96 @@
                         android:layout_height="wrap_content"
                         android:checked="false" />
                 </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="8dp"
+                    android:background="@color/hkdm_border" />
+
+                <!-- Toggle 5: Live ADS-B Aircraft (30 nm HK via airplanes.live) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:layout_width="10dp"
+                        android:layout_height="10dp"
+                        android:layout_marginEnd="8dp"
+                        android:background="@color/hkdm_adsb_swatch" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Live ADS-B Traffic (30 nm HK)"
+                            android:textColor="@color/hkdm_text_primary"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/adsb_count_text"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="airplanes.live API · 30 nm radius · 10s refresh"
+                            android:textColor="@color/hkdm_text_secondary"
+                            android:textSize="10sp" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/switch_adsb"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checked="false" />
+                </LinearLayout>
+
+                <!-- Optional airplanes.live X-API-Key input (shown when ADS-B is enabled) -->
+                <LinearLayout
+                    android:id="@+id/adsb_key_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
+                    <EditText
+                        android:id="@+id/adsb_api_key_input"
+                        android:layout_width="0dp"
+                        android:layout_height="32dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_btn_neutral"
+                        android:hint="airplanes.live X-API-Key (optional)"
+                        android:inputType="textNoSuggestions"
+                        android:paddingLeft="8dp"
+                        android:paddingRight="8dp"
+                        android:singleLine="true"
+                        android:textColor="@color/hkdm_text_primary"
+                        android:textColorHint="@color/hkdm_text_secondary"
+                        android:textSize="10sp" />
+
+                    <Button
+                        android:id="@+id/btn_save_adsb_key"
+                        android:layout_width="wrap_content"
+                        android:layout_height="32dp"
+                        android:background="@drawable/bg_btn_primary"
+                        android:minWidth="0dp"
+                        android:paddingLeft="8dp"
+                        android:paddingRight="8dp"
+                        android:text="Save"
+                        android:textAllCaps="false"
+                        android:textColor="@color/hkdm_text_primary"
+                        android:textSize="10sp" />
+                </LinearLayout>
             </LinearLayout>
 
             <!-- 4. Direct Native ATAK Geofence Controls -->

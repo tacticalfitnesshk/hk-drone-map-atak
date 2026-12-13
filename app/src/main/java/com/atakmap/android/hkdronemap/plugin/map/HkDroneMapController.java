@@ -5,6 +5,8 @@ import android.os.Looper;
 
 import com.atakmap.android.drawing.mapItems.DrawingCircle;
 import com.atakmap.android.drawing.mapItems.DrawingShape;
+import com.atakmap.android.hkdronemap.plugin.model.AdsbAircraft;
+import com.atakmap.android.hkdronemap.plugin.model.AdsbSnapshot;
 import com.atakmap.android.hkdronemap.plugin.model.DroneMapSnapshot;
 import com.atakmap.android.hkdronemap.plugin.model.HelipadItem;
 import com.atakmap.android.hkdronemap.plugin.model.LatLon;
@@ -53,6 +55,8 @@ public final class HkDroneMapController {
     public static final String KIND_POWER_LINE = "power_line";
     public static final String KIND_POWER_TOWER = "power_tower";
     public static final String KIND_PARAGLIDING = "paragliding";
+    public static final String KIND_ADSB = "adsb";
+    private static final String UID_ADSB_RANGE_RING = "hkdm-adsb-30nm-ring";
 
     // Render electrical cable tower markers when map resolution <= 22 m/pixel
     private static final double TOWER_MAX_RESOLUTION_MPP = 22.0;
@@ -74,6 +78,7 @@ public final class HkDroneMapController {
     private final DefaultMapGroup powerLineGroup;
     private final DefaultMapGroup powerTowerGroup;
     private final DefaultMapGroup paraglidingGroup;
+    private final DefaultMapGroup adsbGroup;
     private final DefaultMapGroupOverlay mapOverlay;
 
     private final Map<String, Shape> rfzShapesByUid = new HashMap<>();
@@ -81,10 +86,12 @@ public final class HkDroneMapController {
     private Marker prohibitionCenterMarker;
 
     private DroneMapSnapshot currentSnapshot;
+    private AdsbSnapshot currentAdsbSnapshot;
     private boolean showRfz = true;
     private boolean showHelipads = false;
     private boolean showPowerGrid = false;
     private boolean showParagliding = false;
+    private boolean showAdsb = false;
     private boolean disposed = false;
 
     private final Runnable refreshTowersTask = this::rebuildVisibleTowers;
@@ -129,18 +136,21 @@ public final class HkDroneMapController {
         this.powerLineGroup = new DefaultMapGroup("Overhead Power Cables");
         this.powerTowerGroup = new DefaultMapGroup("Electrical Cable Towers");
         this.paraglidingGroup = new DefaultMapGroup("CAD Paragliding Areas");
+        this.adsbGroup = new DefaultMapGroup("ADS-B Traffic (30 nm HK)");
 
         this.rfzGroup.setVisible(showRfz);
         this.helipadGroup.setVisible(showHelipads);
         this.powerLineGroup.setVisible(showPowerGrid);
         this.powerTowerGroup.setVisible(showPowerGrid);
         this.paraglidingGroup.setVisible(showParagliding);
+        this.adsbGroup.setVisible(showAdsb);
 
         this.rootGroup.addGroup(rfzGroup);
         this.rootGroup.addGroup(helipadGroup);
         this.rootGroup.addGroup(powerLineGroup);
         this.rootGroup.addGroup(powerTowerGroup);
         this.rootGroup.addGroup(paraglidingGroup);
+        this.rootGroup.addGroup(adsbGroup);
 
         mapView.getRootGroup().addGroup(rootGroup);
         this.mapOverlay = new DefaultMapGroupOverlay(mapView, rootGroup);
@@ -169,6 +179,28 @@ public final class HkDroneMapController {
     public boolean isShowHelipads() { return showHelipads; }
     public boolean isShowPowerGrid() { return showPowerGrid; }
     public boolean isShowParagliding() { return showParagliding; }
+    public boolean isShowAdsb() { return showAdsb; }
+
+    public void updateAdsbSnapshot(AdsbSnapshot snapshot) {
+        this.currentAdsbSnapshot = snapshot;
+        mainHandler.post(() -> {
+            if (disposed) return;
+            rebuildAdsbLayer();
+        });
+    }
+
+    public void setShowAdsb(boolean visible) {
+        this.showAdsb = visible;
+        mainHandler.post(() -> {
+            if (disposed) return;
+            adsbGroup.setVisible(visible);
+            if (visible) {
+                rebuildAdsbLayer();
+            } else {
+                adsbGroup.clearItems();
+            }
+        });
+    }
 
     public void setShowRfz(boolean visible) {
         this.showRfz = visible;
@@ -596,6 +628,70 @@ public final class HkDroneMapController {
             }
         }
         paraglidingGroup.setVisible(showParagliding);
+    }
+
+    private void rebuildAdsbLayer() {
+        if (disposed) return;
+        adsbGroup.clearItems();
+        if (!showAdsb) return;
+
+        // Subtle label-free 30 nm coverage boundary around Hong Kong (22.3193 N, 114.1694 E)
+        try {
+            DrawingCircle rangeRing = new DrawingCircle(mapView, UID_ADSB_RANGE_RING);
+            rangeRing.setTitle("ADS-B 30 nm Coverage");
+            rangeRing.setCenterPoint(GeoPointMetaData.wrap(
+                    new GeoPoint(AdsbAircraft.HK_CENTER_LAT, AdsbAircraft.HK_CENTER_LON)));
+            rangeRing.setRadius(AdsbAircraft.DEFAULT_RADIUS_NM * AdsbAircraft.METERS_PER_NM);
+            rangeRing.setStrokeColor(0x66A3E635);
+            rangeRing.setFillColor(0x00000000);
+            rangeRing.setStrokeWeight(1.5);
+            rangeRing.setMovable(false);
+            rangeRing.setEditable(false);
+            rangeRing.setClickable(false);
+            rangeRing.setCenterPointVisible(false);
+            rangeRing.setMetaBoolean("archive", false);
+            rangeRing.setMetaBoolean("ignoreMenu", true);
+            rangeRing.removeMetaData("labels_on");
+            rangeRing.toggleMetaData("labels_on", false);
+            adsbGroup.addItem(rangeRing);
+            Marker cm = rangeRing.getCenterMarker();
+            if (cm != null) { cm.setShowLabel(false); cm.setVisible(false); }
+            Marker rm = rangeRing.getRadiusMarker();
+            if (rm != null) { rm.setShowLabel(false); rm.setVisible(false); }
+            for (Circle ring : rangeRing.getRings()) {
+                ring.showLabel(false);
+                ring.removeMetaData("labels_on");
+                ring.setClickable(false);
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Error rendering 30 nm ADS-B range ring", e);
+        }
+
+        if (currentAdsbSnapshot == null) return;
+        for (AdsbAircraft ac : currentAdsbSnapshot.aircraft) {
+            Marker m = new Marker(new GeoPoint(ac.lat, ac.lon, ac.getAltitudeMeters()), ac.uid);
+            m.setTitle(ac.getDisplayLabel());
+            m.setType("u-d-hkdm-adsb");
+            m.setMetaBoolean("adapt_marker_icon", false);
+            m.setIcon(iconFactory.getAdsbAircraftIcon(ac.isHelicopter(), ac.isLowAltitude(), ac.onGround));
+            m.setShowLabel(false);
+            m.setClickable(true);
+            m.setZOrder(ac.isLowAltitude() ? -3.0 : -2.0);
+            if (!Double.isNaN(ac.trackDeg)) {
+                m.setStyle(m.getStyle()
+                        | Marker.STYLE_ROTATE_HEADING_MASK
+                        | Marker.STYLE_ROTATE_HEADING_NOARROW_MASK);
+                m.setTrack(ac.trackDeg, Double.isNaN(ac.groundSpeedKt) ? 0.0 : ac.groundSpeedKt * 0.514444);
+            }
+            m.setMetaBoolean("ignoreMenu", true);
+            m.setMetaBoolean("nevercot", true);
+            m.setMetaBoolean("archive", false);
+            m.setMetaBoolean("movable", false);
+            m.setMetaString(META_KIND, KIND_ADSB);
+            m.setMetaString(META_TARGET_UID, ac.uid);
+            adsbGroup.addItem(m);
+        }
+        adsbGroup.setVisible(showAdsb);
     }
 
     private void updateArmedStyles(Set<String> armedUids) {

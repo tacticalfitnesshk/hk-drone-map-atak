@@ -11,6 +11,7 @@ Usage:
 import datetime
 import json
 import mimetypes
+import os
 import pathlib
 import sys
 import urllib.parse
@@ -178,6 +179,60 @@ def fetch_hko_srs(date_str, force=False):
         }
 
 
+def fetch_adsb_hk_30nm(api_key=""):
+    key = (api_key or os.environ.get("AIRPLANES_LIVE_API_KEY") or "").strip()
+    # 1. Primary: airplanes.live (30 nm around Hong Kong)
+    try:
+        headers = {"Accept": "application/json", "User-Agent": "HKDroneMapPreview/1.0"}
+        if key:
+            headers["X-API-Key"] = key
+        req = urllib.request.Request(
+            "https://api.airplanes.live/v2/point/22.3193/114.1694/30",
+            headers=headers,
+        )
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        return {
+            "source": "airplanes.live",
+            "radiusNm": 30,
+            "ac": data.get("ac", []),
+        }
+    except Exception:
+        pass
+
+    # 2. Fallback: adsb.lol (compatible readsb v2 30 nm endpoint, no API key required)
+    try:
+        req = urllib.request.Request(
+            "https://api.adsb.lol/v2/point/22.3193/114.1694/30",
+            headers={"Accept": "application/json", "User-Agent": "HKDroneMapPreview/1.0"},
+        )
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        return {
+            "source": "adsb.lol (set airplanes.live key)" if not key else "adsb.lol fallback",
+            "radiusNm": 30,
+            "ac": data.get("ac", []),
+        }
+    except Exception:
+        pass
+
+    # 3. Secondary fallback: opendata.adsb.fi
+    try:
+        req = urllib.request.Request(
+            "https://opendata.adsb.fi/api/v2/lat/22.3193/lon/114.1694/dist/30",
+            headers={"Accept": "application/json", "User-Agent": "HKDroneMapPreview/1.0"},
+        )
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        return {
+            "source": "adsb.fi fallback",
+            "radiusNm": 30,
+            "ac": data.get("aircraft", data.get("ac", [])),
+        }
+    except Exception as exc:
+        return {"source": "offline", "radiusNm": 30, "ac": [], "error": str(exc)}
+
+
 class PreviewHandler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         sys.stdout.write(f"[preview] {self.address_string()} - {format % args}\n")
@@ -227,6 +282,10 @@ class PreviewHandler(BaseHTTPRequestHandler):
         if path == "/api/srs":
             date_str = qs.get("date", [hkt_today_str()])[0]
             self.send_json(fetch_hko_srs(date_str, force=force))
+            return
+        if path == "/api/adsb":
+            key = self.headers.get("X-API-Key") or qs.get("apiKey", [""])[0]
+            self.send_json(fetch_adsb_hk_30nm(api_key=key))
             return
         if path.startswith("/assets/"):
             rel = path[len("/assets/"):]

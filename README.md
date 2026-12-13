@@ -19,6 +19,9 @@ Hong Kong Small Unmanned Aircraft (SUA / drone) flight safety & airspace awarene
    - 235 voltage-coded overhead power lines (`400 kV`, `132 kV`, `<132 kV` / minor) and 1,210 zoom-culled electrical cable towers ([`app/src/main/assets/hk_power_grid.json`](app/src/main/assets/hk_power_grid.json)).
 5. **Toggle 4 — CAD Paragliding Activity Areas**
    - Live CAD CSDI WFS (`cad_rcd_1697012233561_39672`) + bundled offline seed ([`app/src/main/assets/cad_paragliding_seed.json`](app/src/main/assets/cad_paragliding_seed.json)) reconstructing all 8 official boundary polygons with operating altitude ceilings (`SFC - 1000..2500 ft AMSL`).
+6. **Toggle 5 — Live ADS-B Traffic (30 nm around Hong Kong)**
+   - Polls `https://api.airplanes.live/v2/point/22.3193/114.1694/30` every 10 seconds (supports saving an `airplanes.live` `X-API-Key` inside ATAK or `AIRPLANES_LIVE_API_KEY` for the browser preview, with automatic open readsb v2 fallback via `adsb.lol` / `adsb.fi` when no key is set).
+   - Displays heading-rotated fixed-wing & helicopter icons (amber-orange for low-altitude `≤ 3,000 ft`, lime-green above `3,000 ft`, slate on ground) with a subtle 30 nm coverage ring, zero map label clutter, and full aircraft telemetry in the side-pane inspector on tap.
 
 ## Databases Included in This Repository
 

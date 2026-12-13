@@ -6,6 +6,7 @@ import com.atak.plugins.impl.PluginContextProvider;
 import com.atakmap.android.hkdronemap.plugin.data.HkDroneRepository;
 import com.atakmap.android.hkdronemap.plugin.map.HkDroneMapController;
 import com.atakmap.android.hkdronemap.plugin.map.RfzGeoFenceController;
+import com.atakmap.android.hkdronemap.plugin.model.AdsbSnapshot;
 import com.atakmap.android.hkdronemap.plugin.model.DaylightStatus;
 import com.atakmap.android.hkdronemap.plugin.model.DroneMapSnapshot;
 import com.atakmap.android.hkdronemap.plugin.ui.HkDronePaneController;
@@ -47,6 +48,7 @@ public class HkDroneMapPlugin implements IPlugin {
 
     private final HkDroneRepository.SnapshotListener snapshotListener = this::onSnapshotUpdated;
     private final HkDroneRepository.DaylightTickListener tickListener = this::onDaylightTick;
+    private final HkDroneRepository.AdsbListener adsbListener = this::onAdsbUpdated;
 
     public HkDroneMapPlugin(IServiceController serviceController) {
         final PluginContextProvider ctxProvider = serviceController
@@ -102,6 +104,7 @@ public class HkDroneMapPlugin implements IPlugin {
 
         repository.addSnapshotListener(snapshotListener);
         repository.addDaylightTickListener(tickListener);
+        repository.addAdsbListener(adsbListener);
         repository.start();
         Log.i(TAG, "HK Drone Map plugin started");
     }
@@ -119,6 +122,7 @@ public class HkDroneMapPlugin implements IPlugin {
         if (repository != null) {
             repository.removeSnapshotListener(snapshotListener);
             repository.removeDaylightTickListener(tickListener);
+            repository.removeAdsbListener(adsbListener);
             repository.shutdown();
             repository = null;
         }
@@ -153,6 +157,15 @@ public class HkDroneMapPlugin implements IPlugin {
         }
     }
 
+    private void onAdsbUpdated(AdsbSnapshot snapshot) {
+        if (mapController != null) {
+            mapController.updateAdsbSnapshot(snapshot);
+        }
+        if (paneController != null) {
+            paneController.onAdsbUpdated(snapshot);
+        }
+    }
+
     private void showMainPane() {
         if (uiService == null || pluginContext == null || repository == null || mapController == null) {
             return;
@@ -161,6 +174,7 @@ public class HkDroneMapPlugin implements IPlugin {
             paneController = new HkDronePaneController(
                     pluginContext, repository, mapController, geoFenceController);
             paneController.onSnapshotUpdated(repository.getLatestSnapshot());
+            paneController.onAdsbUpdated(repository.getLatestAdsbSnapshot());
             mainPane = new PaneBuilder(paneController.getRootView())
                     .setMetaValue(Pane.RELATIVE_LOCATION, Pane.Location.Default)
                     .setMetaValue(Pane.PREFERRED_WIDTH_RATIO, 0.38D)

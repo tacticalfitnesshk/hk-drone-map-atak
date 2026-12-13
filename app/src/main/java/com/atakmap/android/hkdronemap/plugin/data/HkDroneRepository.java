@@ -2,6 +2,8 @@ package com.atakmap.android.hkdronemap.plugin.data;
 
 import android.content.Context;
 
+import com.atakmap.android.hkdronemap.plugin.model.AdsbAircraft;
+import com.atakmap.android.hkdronemap.plugin.model.AdsbSnapshot;
 import com.atakmap.android.hkdronemap.plugin.model.DaylightStatus;
 import com.atakmap.android.hkdronemap.plugin.model.DroneMapSnapshot;
 import com.atakmap.android.hkdronemap.plugin.model.HelipadItem;
@@ -29,6 +31,7 @@ import java.util.Locale;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -50,6 +53,13 @@ public final class HkDroneRepository {
     private static final String URL_HKO_SRS_FMT =
             "https://data.weather.gov.hk/weatherAPI/opendata/opendata.php"
                     + "?dataType=SRS&rformat=json&year=%04d&month=%02d&day=%02d";
+    private static final String URL_AIRPLANES_LIVE_HK_30NM =
+            "https://api.airplanes.live/v2/point/22.3193/114.1694/30";
+    private static final String URL_ADSB_LOL_HK_30NM =
+            "https://api.adsb.lol/v2/point/22.3193/114.1694/30";
+    private static final String URL_ADSB_FI_HK_30NM =
+            "https://opendata.adsb.fi/api/v2/lat/22.3193/lon/114.1694/dist/30";
+    private static final String PREF_ADSB_API_KEY = "hkdm_airplanes_live_api_key";
 
     public interface SnapshotListener {
         void onSnapshotUpdated(DroneMapSnapshot snapshot);
@@ -59,21 +69,37 @@ public final class HkDroneRepository {
         void onDaylightTick(DaylightStatus status);
     }
 
+    public interface AdsbListener {
+        void onAdsbUpdated(AdsbSnapshot snapshot);
+    }
+
     private final Context pluginContext;
     private final CopyOnWriteArrayList<SnapshotListener> snapshotListeners = new CopyOnWriteArrayList<>();
     private final CopyOnWriteArrayList<DaylightTickListener> tickListeners = new CopyOnWriteArrayList<>();
+    private final CopyOnWriteArrayList<AdsbListener> adsbListeners = new CopyOnWriteArrayList<>();
     private final ScheduledExecutorService executor = Executors.newSingleThreadScheduledExecutor(r -> {
         Thread t = new Thread(r, "HkDroneRepo");
         t.setDaemon(true);
         return t;
     });
+    private final ScheduledExecutorService adsbExecutor = Executors.newSingleThreadScheduledExecutor(r -> {
+        Thread t = new Thread(r, "HkDroneAdsb");
+        t.setDaemon(true);
+        return t;
+    });
 
     private volatile DroneMapSnapshot latestSnapshot;
+    private volatile AdsbSnapshot latestAdsbSnapshot = new AdsbSnapshot(
+            Collections.emptyList(), "airplanes.live", 0L, "");
+    private volatile String airplanesLiveApiKey = "";
+    private volatile boolean adsbEnabled = false;
+    private volatile ScheduledFuture<?> adsbPollFuture;
     private volatile String lastSyncedHktDate = "";
     private volatile boolean disposed = false;
 
     public HkDroneRepository(Context pluginContext) {
         this.pluginContext = pluginContext;
+        loadSavedApiKey();
     }
 
     public void addSnapshotListener(SnapshotListener l) {
@@ -90,6 +116,51 @@ public final class HkDroneRepository {
 
     public void removeDaylightTickListener(DaylightTickListener l) {
         tickListeners.remove(l);
+    }
+
+    public void addAdsbListener(AdsbListener l) {
+        if (l != null) adsbListeners.addIfAbsent(l);
+    }
+
+    public void removeAdsbListener(AdsbListener l) {
+        adsbListeners.remove(l);
+    }
+
+    public AdsbSnapshot getLatestAdsbSnapshot() {
+        return latestAdsbSnapshot;
+    }
+
+    public String getAirplanesLiveApiKey() {
+        return airplanesLiveApiKey;
+    }
+
+    public void setAirplanesLiveApiKey(String key) {
+        this.airplanesLiveApiKey = key != null ? key.trim() : "";
+        saveApiKey(this.airplanesLiveApiKey);
+        if (adsbEnabled && !disposed) {
+            refreshAdsbNow();
+        }
+    }
+
+    public void setAdsbPollingEnabled(boolean enabled) {
+        this.adsbEnabled = enabled;
+        if (disposed) return;
+        if (enabled) {
+            if (adsbPollFuture == null || adsbPollFuture.isCancelled()) {
+                adsbPollFuture = adsbExecutor.scheduleWithFixedDelay(
+                        this::fetchAdsbInternal, 0, 10, TimeUnit.SECONDS);
+            }
+        } else {
+            if (adsbPollFuture != null) {
+                adsbPollFuture.cancel(false);
+                adsbPollFuture = null;
+            }
+        }
+    }
+
+    public void refreshAdsbNow() {
+        if (disposed) return;
+        adsbExecutor.execute(this::fetchAdsbInternal);
     }
 
     public DroneMapSnapshot getLatestSnapshot() {
@@ -125,9 +196,98 @@ public final class HkDroneRepository {
 
     public void shutdown() {
         disposed = true;
+        if (adsbPollFuture != null) {
+            adsbPollFuture.cancel(true);
+            adsbPollFuture = null;
+        }
         snapshotListeners.clear();
         tickListeners.clear();
+        adsbListeners.clear();
         executor.shutdownNow();
+        adsbExecutor.shutdownNow();
+    }
+
+    private void loadSavedApiKey() {
+        try {
+            MapView mv = MapView.getMapView();
+            Context hostCtx = mv != null ? mv.getContext() : null;
+            if (hostCtx != null) {
+                String saved = hostCtx.getSharedPreferences("hk_drone_map_prefs", Context.MODE_PRIVATE)
+                        .getString(PREF_ADSB_API_KEY, "");
+                if (saved != null) this.airplanesLiveApiKey = saved.trim();
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void saveApiKey(String key) {
+        try {
+            MapView mv = MapView.getMapView();
+            Context hostCtx = mv != null ? mv.getContext() : null;
+            if (hostCtx != null) {
+                hostCtx.getSharedPreferences("hk_drone_map_prefs", Context.MODE_PRIVATE)
+                        .edit()
+                        .putString(PREF_ADSB_API_KEY, key)
+                        .apply();
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void fetchAdsbInternal() {
+        if (disposed) return;
+        String apiKey = this.airplanesLiveApiKey;
+
+        // 1. Primary: airplanes.live (30 nm around Hong Kong)
+        try {
+            String raw = httpGetWithHeader(
+                    URL_AIRPLANES_LIVE_HK_30NM,
+                    12000,
+                    apiKey != null && !apiKey.isEmpty() ? "X-API-Key" : null,
+                    apiKey);
+            List<AdsbAircraft> ac = AdsbParser.parse(raw);
+            publishAdsb(new AdsbSnapshot(ac, "airplanes.live", System.currentTimeMillis(), ""));
+            return;
+        } catch (Exception e) {
+            Log.d(TAG, "airplanes.live ADS-B fetch returned fallback condition: " + e.getMessage());
+        }
+
+        // 2. Fallback: adsb.lol (compatible readsb v2 30 nm endpoint, no API key needed)
+        try {
+            String raw = httpGet(URL_ADSB_LOL_HK_30NM, 12000);
+            List<AdsbAircraft> ac = AdsbParser.parse(raw);
+            String note = (apiKey == null || apiKey.isEmpty())
+                    ? "adsb.lol (set airplanes.live key)"
+                    : "adsb.lol fallback";
+            publishAdsb(new AdsbSnapshot(ac, note, System.currentTimeMillis(), ""));
+            return;
+        } catch (Exception e) {
+            Log.w(TAG, "adsb.lol ADS-B fallback failed: " + e.getMessage());
+        }
+
+        // 3. Secondary fallback: opendata.adsb.fi
+        try {
+            String raw = httpGet(URL_ADSB_FI_HK_30NM, 12000);
+            List<AdsbAircraft> ac = AdsbParser.parse(raw);
+            publishAdsb(new AdsbSnapshot(ac, "adsb.fi fallback", System.currentTimeMillis(), ""));
+        } catch (Exception e) {
+            Log.w(TAG, "All ADS-B endpoints failed: " + e.getMessage());
+            AdsbSnapshot prev = latestAdsbSnapshot;
+            publishAdsb(new AdsbSnapshot(
+                    prev != null ? prev.aircraft : Collections.emptyList(),
+                    prev != null ? prev.sourceName : "airplanes.live",
+                    prev != null ? prev.fetchedAtMs : System.currentTimeMillis(),
+                    "ADS-B sync failed: " + e.getMessage()));
+        }
+    }
+
+    private void publishAdsb(AdsbSnapshot snap) {
+        this.latestAdsbSnapshot = snap;
+        for (AdsbListener l : adsbListeners) {
+            try {
+                l.onAdsbUpdated(snap);
+            } catch (Exception e) {
+                Log.w(TAG, "AdsbListener error", e);
+            }
+        }
     }
 
     private void loadLocalBaseline() {
@@ -377,12 +537,20 @@ public final class HkDroneRepository {
     }
 
     private static String httpGet(String urlStr, int timeoutMs) throws Exception {
+        return httpGetWithHeader(urlStr, timeoutMs, null, null);
+    }
+
+    private static String httpGetWithHeader(
+            String urlStr, int timeoutMs, String headerName, String headerVal) throws Exception {
         HttpURLConnection conn = (HttpURLConnection) new URL(urlStr).openConnection();
         conn.setRequestMethod("GET");
         conn.setConnectTimeout(timeoutMs);
         conn.setReadTimeout(timeoutMs);
         conn.setRequestProperty("Accept", "application/json");
         conn.setRequestProperty("User-Agent", "HKDroneMapATAK/1.0");
+        if (headerName != null && headerVal != null && !headerVal.isEmpty()) {
+            conn.setRequestProperty(headerName, headerVal);
+        }
         try {
             int code = conn.getResponseCode();
             if (code < 200 || code >= 300) {

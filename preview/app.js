@@ -52,6 +52,7 @@
   const powerLineGroup = L.layerGroup();
   const powerTowerGroup = L.layerGroup();
   const paraglidingLayerGroup = L.layerGroup();
+  const adsbLayerGroup = L.layerGroup();
 
   // --- State ---
   const state = {
@@ -60,6 +61,10 @@
     powerLines: [],
     powerTowers: [],
     paraglidingAreas: [],
+    adsbAircraft: [],
+    adsbSource: 'airplanes.live',
+    adsbTimer: null,
+    adsbApiKey: localStorage.getItem('hkdm_airplanes_live_key') || '',
     srs: { date: '', riseMin: 6 * 60 + 54, setMin: 17 * 60 + 41, source: 'fallback' },
     simMinutes: null, // null => live HKT
     armedUids: new Set(),
@@ -653,6 +658,111 @@
     applyGeofenceStyles();
   }
 
+  function makeAdsbSvg(isHeli, color, trackDeg) {
+    const rot = Number.isFinite(trackDeg) ? trackDeg : 0;
+    if (isHeli) {
+      return `<div class="adsb-icon" style="transform:rotate(${rot}deg)">
+        <svg viewBox="0 0 32 32" width="24" height="24">
+          <ellipse cx="16" cy="14" rx="4" ry="7" fill="${color}" stroke="#0b1219" stroke-width="1.5"/>
+          <line x1="16" y1="20" x2="16" y2="29" stroke="${color}" stroke-width="2.5"/>
+          <line x1="12" y1="28" x2="20" y2="28" stroke="${color}" stroke-width="2"/>
+          <line x1="5" y1="6" x2="27" y2="22" stroke="#ffffff" stroke-width="1.8"/>
+          <line x1="27" y1="6" x2="5" y2="22" stroke="#ffffff" stroke-width="1.8"/>
+        </svg>
+      </div>`;
+    }
+    return `<div class="adsb-icon" style="transform:rotate(${rot}deg)">
+      <svg viewBox="0 0 32 32" width="24" height="24">
+        <path d="M16 2 L18.4 10 L29 17.5 L29 20.5 L18.5 17.5 L18 24.5 L23 28 L23 30 L16 28.2 L9 30 L9 28 L14 24.5 L13.5 17.5 L3 20.5 L3 17.5 L13.6 10 Z"
+              fill="${color}" stroke="#0b1219" stroke-width="1.4" stroke-linejoin="round"/>
+      </svg>
+    </div>`;
+  }
+
+  async function refreshAdsb() {
+    if (!document.getElementById('toggle-adsb').checked) return;
+    try {
+      const headers = state.adsbApiKey ? { 'X-API-Key': state.adsbApiKey } : {};
+      const resp = await fetch('/api/adsb', { headers }).then((r) => r.json());
+      state.adsbSource = resp.source || 'airplanes.live';
+      const raw = resp.ac || [];
+      adsbLayerGroup.clearLayers();
+      state.adsbAircraft = [];
+
+      // Subtle 30 nm coverage ring around HK (22.3193 N, 114.1694 E)
+      L.circle([22.3193, 114.1694], {
+        radius: 30 * 1852,
+        color: '#a3e635',
+        opacity: 0.45,
+        weight: 1.4,
+        dashArray: '6 6',
+        fill: false,
+        interactive: false,
+      }).addTo(adsbLayerGroup);
+
+      let lowCount = 0;
+      const rotorTypes = new Set(['H60','S70','S76','S92','EC75','H175','EC55','EC35','AS55','AW139','A139','B429','B412','B407','R44','R66']);
+
+      raw.forEach((a) => {
+        if (a.lat == null || a.lon == null || !a.hex) return;
+        const onGround = String(a.alt_baro).toLowerCase() === 'ground';
+        const altFt = onGround ? 0 : (typeof a.alt_baro === 'number' ? Math.round(a.alt_baro) : (typeof a.alt_geom === 'number' ? Math.round(a.alt_geom) : null));
+        const isLow = !onGround && altFt != null && altFt <= 3000;
+        if (isLow) lowCount++;
+        const tCode = (a.t || '').toUpperCase();
+        const isHeli = (a.category || '').toUpperCase() === 'A7' || rotorTypes.has(tCode);
+        const color = onGround ? '#94a3b8' : (isLow ? '#f97316' : '#a3e635');
+        const callsign = (a.flight || '').trim();
+        const reg = (a.r || '').trim();
+        const hex = String(a.hex).toUpperCase();
+        const label = callsign || reg || hex;
+        const distNm = haversineMeters(22.3193, 114.1694, a.lat, a.lon) / 1852;
+        const item = {
+          uid: `hkdm-adsb-${hex.toLowerCase()}`,
+          hex, callsign, reg, type: tCode, desc: a.desc || '',
+          category: a.category || '', lat: a.lat, lon: a.lon,
+          altFt, onGround, isLow, isHeli, gs: a.gs, track: a.track,
+          baroRate: a.baro_rate, squawk: a.squawk || '', distNm, label,
+        };
+        state.adsbAircraft.push(item);
+
+        L.marker([a.lat, a.lon], {
+          icon: L.divIcon({
+            className: '',
+            html: makeAdsbSvg(isHeli, color, a.track),
+            iconSize: [26, 26],
+            iconAnchor: [13, 13],
+          }),
+        })
+          .addTo(adsbLayerGroup)
+          .on('click', () => {
+            const altStr = onGround ? 'ON GROUND' : (altFt != null ? `${altFt.toLocaleString()} ft (${Math.round(altFt * 0.3048)} m)` : 'Unknown');
+            const vsStr = typeof a.baro_rate === 'number' ? (Math.abs(a.baro_rate) < 64 ? 'Level' : `${a.baro_rate > 0 ? '+' : ''}${a.baro_rate} fpm`) : 'N/A';
+            selectFeature({
+              uid: item.uid,
+              category: isHeli ? 'LIVE ADS-B HELICOPTER (30 NM HK)' : (isLow ? 'LIVE ADS-B AIRCRAFT · LOW ALTITUDE' : 'LIVE ADS-B AIRCRAFT (30 NM HK)'),
+              title: reg && reg !== label ? `${label} (${reg})` : label,
+              details:
+                `Type: ${tCode || 'Unknown'}${item.desc ? ` · ${item.desc}` : ''} · Cat: ${item.category || 'N/A'} · ICAO: ${hex}\n` +
+                `Alt: ${altStr} · V/S: ${vsStr}\n` +
+                `Speed: ${typeof a.gs === 'number' ? `${Math.round(a.gs)} kt` : 'N/A'} · Track: ${typeof a.track === 'number' ? `${String(Math.round(a.track)).padStart(3, '0')}°` : 'N/A'} · Squawk: ${item.squawk || 'N/A'}\n` +
+                `Dist from HK: ${distNm.toFixed(1)} nm · Coords: ${a.lat.toFixed(4)}° N, ${a.lon.toFixed(4)}° E\n` +
+                `Feed: ${state.adsbSource}`,
+              lat: a.lat,
+              lon: a.lon,
+              zoom: 12,
+              geofenceable: false,
+            });
+          });
+      });
+
+      document.getElementById('adsb-count-text').textContent =
+        `${state.adsbAircraft.length} aircraft (${lowCount} ≤3000ft) · 30 nm HK · ${state.adsbSource}`;
+    } catch (err) {
+      document.getElementById('adsb-count-text').textContent = `ADS-B error: ${err.message}`;
+    }
+  }
+
   // --- Data Loader ---
   async function loadAllData(force = false) {
     const syncEl = document.getElementById('sync-status-text');
@@ -712,6 +822,29 @@
   document.getElementById('toggle-paragliding').addEventListener('change', (e) => {
     if (e.target.checked) paraglidingLayerGroup.addTo(map);
     else map.removeLayer(paraglidingLayerGroup);
+  });
+
+  const adsbKeyInput = document.getElementById('adsb-api-key-input');
+  adsbKeyInput.value = state.adsbApiKey;
+  document.getElementById('toggle-adsb').addEventListener('change', (e) => {
+    document.getElementById('adsb-key-row').classList.toggle('hidden', !e.target.checked);
+    if (e.target.checked) {
+      adsbLayerGroup.addTo(map);
+      document.getElementById('adsb-count-text').textContent = 'Fetching live ADS-B (30 nm HK)...';
+      refreshAdsb();
+      if (state.adsbTimer) clearInterval(state.adsbTimer);
+      state.adsbTimer = setInterval(refreshAdsb, 10000);
+    } else {
+      map.removeLayer(adsbLayerGroup);
+      adsbLayerGroup.clearLayers();
+      if (state.adsbTimer) { clearInterval(state.adsbTimer); state.adsbTimer = null; }
+      document.getElementById('adsb-count-text').textContent = 'airplanes.live API · 30 nm radius · 10s refresh';
+    }
+  });
+  document.getElementById('btn-save-adsb-key').addEventListener('click', () => {
+    state.adsbApiKey = adsbKeyInput.value.trim();
+    localStorage.setItem('hkdm_airplanes_live_key', state.adsbApiKey);
+    if (document.getElementById('toggle-adsb').checked) refreshAdsb();
   });
 
   document.getElementById('btn-hk-view').addEventListener('click', () => {

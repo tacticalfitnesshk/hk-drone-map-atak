@@ -1,11 +1,13 @@
 package com.atakmap.android.hkdronemap.plugin;
 
+import com.atakmap.android.hkdronemap.plugin.data.AdsbParser;
 import com.atakmap.android.hkdronemap.plugin.data.CadRfzParser;
 import com.atakmap.android.hkdronemap.plugin.data.HelipadKmlParser;
 import com.atakmap.android.hkdronemap.plugin.data.HkoSunriseSunsetParser;
 import com.atakmap.android.hkdronemap.plugin.data.ParaglidingParser;
 import com.atakmap.android.hkdronemap.plugin.data.PolygonSimplifier;
 import com.atakmap.android.hkdronemap.plugin.data.PowerGridParser;
+import com.atakmap.android.hkdronemap.plugin.model.AdsbAircraft;
 import com.atakmap.android.hkdronemap.plugin.model.DaylightStatus;
 import com.atakmap.android.hkdronemap.plugin.model.HelipadItem;
 import com.atakmap.android.hkdronemap.plugin.model.LatLon;
@@ -170,5 +172,43 @@ public class HkDroneParsersAndDaylightTest {
         assertTrue("Expected < 100 vertices after simplification, got " + simplified.size(),
                 simplified.size() < 100);
         assertTrue("Expected >= 12 vertices to preserve circle shape", simplified.size() >= 12);
+    }
+
+    @Test
+    public void testAdsbAirplanesLiveParsing() throws Exception {
+        String sample = "{"
+                + "\"ac\":["
+                + "{\"hex\":\"781978\",\"flight\":\"CCA8352 \",\"r\":\"B-30FU\",\"t\":\"A20N\",\"desc\":\"AIRBUS A-320neo\","
+                + "\"alt_baro\":13800,\"gs\":394.8,\"track\":47.05,\"baro_rate\":640,\"squawk\":\"3161\",\"category\":\"A3\","
+                + "\"lat\":22.363495,\"lon\":113.63329,\"seen\":0.4},"
+                + "{\"hex\":\"780a11\",\"flight\":\"GFS175  \",\"r\":\"B-LVA\",\"t\":\"H175\",\"desc\":\"AIRBUS H175\","
+                + "\"alt_baro\":1200,\"gs\":112.0,\"track\":210.0,\"baro_rate\":-128,\"squawk\":\"7000\",\"category\":\"A7\","
+                + "\"lat\":22.3100,\"lon\":114.1700,\"seen\":0.2},"
+                + "{\"hex\":\"780001\",\"flight\":\"CPA101  \",\"alt_baro\":\"ground\",\"gs\":12.0,\"track\":90.0,"
+                + "\"lat\":22.3080,\"lon\":113.9185,\"seen\":1.0}"
+                + "]}";
+
+        List<AdsbAircraft> list = AdsbParser.parse(sample);
+        assertEquals(3, list.size());
+
+        AdsbAircraft jet = list.get(0);
+        assertEquals("CCA8352", jet.callsign);
+        assertEquals("B-30FU", jet.registration);
+        assertEquals(13800, jet.altitudeFt);
+        assertFalse(jet.isHelicopter());
+        assertFalse(jet.isLowAltitude());
+        assertTrue("Expected distance within 35 nm of HK, got " + jet.distanceNmFromHk,
+                jet.distanceNmFromHk > 20.0 && jet.distanceNmFromHk < 35.0);
+
+        AdsbAircraft heli = list.get(1);
+        assertEquals("GFS175", heli.callsign);
+        assertTrue(heli.isHelicopter());
+        assertTrue(heli.isLowAltitude());
+        assertEquals("-128 fpm", heli.getVerticalRateText());
+
+        AdsbAircraft ground = list.get(2);
+        assertTrue(ground.onGround);
+        assertFalse(ground.isLowAltitude());
+        assertEquals("ON GROUND", ground.getAltitudeText());
     }
 }

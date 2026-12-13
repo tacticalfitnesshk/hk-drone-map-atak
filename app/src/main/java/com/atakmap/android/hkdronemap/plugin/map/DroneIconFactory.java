@@ -183,6 +183,84 @@ public final class DroneIconFactory {
         return icon;
     }
 
+    /**
+     * Hardware-rotated North-pointing (0 deg = up) ADS-B aircraft or helicopter icon.
+     * Color-coded by altitude risk for drone operators:
+     *   - Low-altitude airborne (<= 3,000 ft): Amber/Orange (#F97316)
+     *   - Normal airborne (> 3,000 ft):        Lime-Green (#A3E635)
+     *   - On Ground:                           Slate Gray (#94A3B8)
+     */
+    public Icon getAdsbAircraftIcon(boolean helicopter, boolean lowAltitude, boolean onGround) {
+        String key = "adsb-" + (helicopter ? "h" : "p") + "-" + (onGround ? "g" : (lowAltitude ? "lo" : "hi"));
+        Icon cached = cache.get(key);
+        if (cached != null) return cached;
+
+        int size = 56;
+        Bitmap bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bmp);
+        float cx = size / 2f;
+        float cy = size / 2f;
+
+        int fillColor = onGround ? 0xFF94A3B8 : (lowAltitude ? 0xFFF97316 : 0xFFA3E635);
+        Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        fill.setStyle(Paint.Style.FILL);
+        fill.setColor(fillColor);
+
+        Paint outline = new Paint(Paint.ANTI_ALIAS_FLAG);
+        outline.setStyle(Paint.Style.STROKE);
+        outline.setStrokeWidth(2.4f);
+        outline.setStrokeJoin(Paint.Join.ROUND);
+        outline.setColor(0xEE0B1219);
+
+        if (helicopter) {
+            // Helicopter fuselage pointing North
+            RectF body = new RectF(cx - 5.5f, cy - 12f, cx + 5.5f, cy + 5f);
+            c.drawOval(body, fill);
+            c.drawOval(body, outline);
+            // Tail boom + tail rotor
+            Paint boom = new Paint(Paint.ANTI_ALIAS_FLAG);
+            boom.setColor(fillColor);
+            boom.setStrokeWidth(3.2f);
+            c.drawLine(cx, cy + 4f, cx, cy + 20f, boom);
+            c.drawLine(cx - 5f, cy + 19f, cx + 5f, cy + 19f, boom);
+            // Main rotor X-blades
+            Paint rotor = new Paint(Paint.ANTI_ALIAS_FLAG);
+            rotor.setColor(0xFFFFFFFF);
+            rotor.setStrokeWidth(2.4f);
+            c.drawLine(cx - 15f, cy - 15f, cx + 15f, cy + 9f, rotor);
+            c.drawLine(cx + 15f, cy - 15f, cx - 15f, cy + 9f, rotor);
+            c.drawCircle(cx, cy - 3f, 3.2f, outline);
+        } else {
+            // Swept-wing jet silhouette pointing North (0 deg = up)
+            Path plane = new Path();
+            plane.moveTo(cx, 5f);                  // nose
+            plane.lineTo(cx + 3.8f, 16f);          // right fuselage
+            plane.lineTo(cx + 22f, 29f);           // right wingtip
+            plane.lineTo(cx + 22f, 34f);           // right wing trailing edge
+            plane.lineTo(cx + 4f, 29f);            // right wing root
+            plane.lineTo(cx + 3.2f, 41f);          // right aft fuselage
+            plane.lineTo(cx + 11f, 47f);           // right tailplane
+            plane.lineTo(cx + 11f, 50.5f);
+            plane.lineTo(cx, 47.5f);               // tail center
+            plane.lineTo(cx - 11f, 50.5f);
+            plane.lineTo(cx - 11f, 47f);           // left tailplane
+            plane.lineTo(cx - 3.2f, 41f);          // left aft fuselage
+            plane.lineTo(cx - 4f, 29f);            // left wing root
+            plane.lineTo(cx - 22f, 34f);           // left wing trailing edge
+            plane.lineTo(cx - 22f, 29f);           // left wingtip
+            plane.lineTo(cx - 3.8f, 16f);          // left fuselage
+            plane.close();
+
+            c.drawPath(plane, fill);
+            c.drawPath(plane, outline);
+        }
+
+        Icon icon = buildIcon(bmp, size, size);
+        bmp.recycle();
+        cache.put(key, icon);
+        return icon;
+    }
+
     private static Icon buildIcon(Bitmap bmp, int widthPx, int heightPx) {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         bmp.compress(Bitmap.CompressFormat.PNG, 100, baos);

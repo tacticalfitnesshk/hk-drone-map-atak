@@ -152,6 +152,24 @@
             </span>
             <input id="toggle-paragliding" type="checkbox" />
           </label>
+
+          <div class="divider"></div>
+
+          <!-- Toggle 5: Live ADS-B Aircraft (30 nm HK via airplanes.live) -->
+          <label class="toggle-row">
+            <span class="swatch adsb"></span>
+            <span class="toggle-meta">
+              <span class="toggle-title">Live ADS-B Traffic (30 nm HK)</span>
+              <span id="adsb-count-text" class="toggle-sub">airplanes.live API · 30 nm radius · 10s refresh</span>
+            </span>
+            <input id="toggle-adsb" type="checkbox" />
+          </label>
+
+          <div id="adsb-key-row" class="adsb-key-row hidden">
+            <input id="adsb-api-key-input" class="search-input" type="password"
+                   placeholder="airplanes.live X-API-Key (optional)" />
+            <button id="btn-save-adsb-key" class="btn primary">Save</button>
+          </div>
         </section>
 
         <!-- 4. Direct Native ATAK Geofence Controls -->
