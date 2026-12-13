@@ -7,6 +7,7 @@ import com.atakmap.android.drawing.mapItems.DrawingCircle;
 import com.atakmap.android.drawing.mapItems.DrawingShape;
 import com.atakmap.android.hkdronemap.plugin.model.AdsbAircraft;
 import com.atakmap.android.hkdronemap.plugin.model.AdsbSnapshot;
+import com.atakmap.android.hkdronemap.plugin.model.AdsbTrackHistory;
 import com.atakmap.android.hkdronemap.plugin.model.DroneMapSnapshot;
 import com.atakmap.android.hkdronemap.plugin.model.HelipadItem;
 import com.atakmap.android.hkdronemap.plugin.model.LatLon;
@@ -80,7 +81,9 @@ public final class HkDroneMapController {
     private final DefaultMapGroup powerTowerGroup;
     private final DefaultMapGroup paraglidingGroup;
     private final DefaultMapGroup adsbGroup;
+    private final DefaultMapGroup adsbTrackGroup;
     private final DefaultMapGroupOverlay mapOverlay;
+    private final AdsbTrackHistory adsbTrackHistory = new AdsbTrackHistory();
 
     private final Map<String, Shape> rfzShapesByUid = new HashMap<>();
     private final Map<String, Shape> geofenceableShapesByUid = new HashMap<>();
@@ -141,6 +144,7 @@ public final class HkDroneMapController {
         this.powerTowerGroup = new DefaultMapGroup("Electrical Cable Towers");
         this.paraglidingGroup = new DefaultMapGroup("CAD Paragliding Areas");
         this.adsbGroup = new DefaultMapGroup("ADS-B Traffic (30 nm HK)");
+        this.adsbTrackGroup = new DefaultMapGroup("ADS-B Flight Tracks");
 
         this.rfzGroup.setVisible(showRfz);
         this.helipadGroup.setVisible(showHelipads);
@@ -148,6 +152,7 @@ public final class HkDroneMapController {
         this.powerTowerGroup.setVisible(false);
         this.paraglidingGroup.setVisible(showParagliding);
         this.adsbGroup.setVisible(showAdsb);
+        this.adsbTrackGroup.setVisible(showAdsb);
 
         this.rootGroup.addGroup(rfzGroup);
         this.rootGroup.addGroup(helipadGroup);
@@ -155,6 +160,7 @@ public final class HkDroneMapController {
         this.rootGroup.addGroup(powerTowerGroup);
         this.rootGroup.addGroup(paraglidingGroup);
         this.rootGroup.addGroup(adsbGroup);
+        this.rootGroup.addGroup(adsbTrackGroup);
 
         mapView.getRootGroup().addGroup(rootGroup);
         this.mapOverlay = new DefaultMapGroupOverlay(mapView, rootGroup);
@@ -191,9 +197,13 @@ public final class HkDroneMapController {
                 helipadGroup.setVisible(showHelipads);
                 paraglidingGroup.setVisible(showParagliding);
                 adsbGroup.setVisible(showAdsb);
+                adsbTrackGroup.setVisible(showAdsb);
                 if (showHelipads && currentSnapshot != null) rebuildHelipadsLayer();
                 if (showPowerGrid && currentSnapshot != null) updatePowerGridVisibilityForZoom();
-                if (showAdsb) rebuildAdsbLayer();
+                if (showAdsb) {
+                    rebuildAdsbLayer();
+                    rebuildAdsbTracksLayer();
+                }
             } else {
                 rfzGroup.setVisible(false);
                 helipadGroup.setVisible(false);
@@ -201,6 +211,7 @@ public final class HkDroneMapController {
                 powerTowerGroup.setVisible(false);
                 paraglidingGroup.setVisible(false);
                 adsbGroup.setVisible(false);
+                adsbTrackGroup.setVisible(false);
             }
         });
     }
@@ -213,10 +224,54 @@ public final class HkDroneMapController {
 
     public void updateAdsbSnapshot(AdsbSnapshot snapshot) {
         this.currentAdsbSnapshot = snapshot;
+        if (snapshot != null) {
+            adsbTrackHistory.recordSnapshot(snapshot.aircraft, snapshot.fetchedAtMs > 0 ? snapshot.fetchedAtMs : System.currentTimeMillis());
+        }
         mainHandler.post(() -> {
             if (disposed) return;
             rebuildAdsbLayer();
+            rebuildAdsbTracksLayer();
         });
+    }
+
+    public boolean toggleAdsbTrack(String uid) {
+        boolean nowTracked = adsbTrackHistory.toggleTracking(uid);
+        mainHandler.post(() -> {
+            if (disposed) return;
+            rebuildAdsbLayer();
+            rebuildAdsbTracksLayer();
+        });
+        return nowTracked;
+    }
+
+    public boolean isAdsbTracked(String uid) {
+        return adsbTrackHistory.isTracking(uid);
+    }
+
+    public int getTrackedAdsbCount() {
+        return adsbTrackHistory.getTrackedCount();
+    }
+
+    public int getTrackedAdsbPointCount(String uid) {
+        return adsbTrackHistory.getTrackPoints(uid).size();
+    }
+
+    public double getTrackedAdsbDistanceNm(String uid) {
+        return adsbTrackHistory.getTrackDistanceNm(uid);
+    }
+
+    public AdsbAircraft getLastKnownAdsbAircraft(String uid) {
+        return adsbTrackHistory.getLastKnownAircraft(uid);
+    }
+
+    public int clearAllAdsbTracks() {
+        int cleared = adsbTrackHistory.clearAllTracked();
+        mainHandler.post(() -> {
+            if (disposed) return;
+            rebuildAdsbLayer();
+            rebuildAdsbTracksLayer();
+        });
+        return cleared;
     }
 
     public void setShowAdsb(boolean visible) {
@@ -225,10 +280,13 @@ public final class HkDroneMapController {
             if (disposed) return;
             boolean effective = visible && mapVisible;
             adsbGroup.setVisible(effective);
+            adsbTrackGroup.setVisible(effective);
             if (effective) {
                 rebuildAdsbLayer();
+                rebuildAdsbTracksLayer();
             } else {
                 adsbGroup.clearItems();
+                adsbTrackGroup.clearItems();
             }
         });
     }
@@ -729,7 +787,8 @@ public final class HkDroneMapController {
             }
             m.setShowLabel(false);
             m.setClickable(true);
-            m.setZOrder(ac.isGfs() ? -4.0 : (ac.isLowAltitude() ? -3.0 : -2.0));
+            boolean isTracked = adsbTrackHistory.isTracking(ac.uid);
+            m.setZOrder(isTracked ? -4.5 : (ac.isGfs() ? -4.0 : (ac.isLowAltitude() ? -3.0 : -2.0)));
             if (!Double.isNaN(ac.trackDeg)) {
                 m.setStyle(m.getStyle()
                         | Marker.STYLE_ROTATE_HEADING_MASK
@@ -745,6 +804,62 @@ public final class HkDroneMapController {
             adsbGroup.addItem(m);
         }
         adsbGroup.setVisible(showAdsb);
+    }
+
+    private void rebuildAdsbTracksLayer() {
+        if (disposed) return;
+        adsbTrackGroup.clearItems();
+        if (!mapVisible || !showAdsb) return;
+
+        Set<String> tracked = adsbTrackHistory.getTrackedUids();
+        if (tracked.isEmpty()) return;
+
+        for (String uid : tracked) {
+            List<LatLon> pts = adsbTrackHistory.getTrackPoints(uid);
+            if (pts.size() < 2) continue;
+            AdsbAircraft ac = currentAdsbSnapshot != null ? currentAdsbSnapshot.findByUid(uid) : null;
+            if (ac == null) {
+                ac = adsbTrackHistory.getLastKnownAircraft(uid);
+            }
+            try {
+                DrawingShape track = new DrawingShape(mapView, adsbTrackGroup, uid + "-track");
+                track.setTitle((ac != null ? ac.getDisplayLabel() : uid) + " Track");
+                track.setClosed(false);
+                GeoPointMetaData[] gp = new GeoPointMetaData[pts.size()];
+                for (int i = 0; i < pts.size(); i++) {
+                    LatLon ll = pts.get(i);
+                    gp[i] = GeoPointMetaData.wrap(new GeoPoint(ll.lat, ll.lon));
+                }
+                track.setPoints(gp);
+
+                int strokeColor;
+                double strokeWidth;
+                if (ac != null && ac.isGfs()) {
+                    strokeColor = 0xFFFACC15; // HK GFS: bright SAR yellow
+                    strokeWidth = 3.4;
+                } else if (ac != null && ac.isLowAltitude()) {
+                    strokeColor = 0xFFF97316; // Low / unknown altitude: orange
+                    strokeWidth = 2.8;
+                } else {
+                    strokeColor = 0xFF38BDF8; // High altitude: crisp tactical cyan
+                    strokeWidth = 2.4;
+                }
+                track.setStrokeColor(strokeColor);
+                track.setStrokeWeight(strokeWidth);
+                track.setMovable(false);
+                track.setEditable(false);
+                track.setClickable(true);
+                track.setMetaBoolean("archive", false);
+                track.setMetaBoolean("ignoreMenu", true);
+                track.setMetaString(META_KIND, KIND_ADSB);
+                track.setMetaString(META_TARGET_UID, uid);
+                adsbTrackGroup.addItem(track);
+                suppressShapeLabels(track);
+            } catch (Exception e) {
+                Log.w(TAG, "Error rendering ADS-B flight track for " + uid + ": " + e.getMessage());
+            }
+        }
+        adsbTrackGroup.setVisible(mapVisible && showAdsb);
     }
 
     private void updateArmedStyles(Set<String> armedUids) {
@@ -834,5 +949,6 @@ public final class HkDroneMapController {
         mapView.getRootGroup().removeGroup(rootGroup);
         rfzShapesByUid.clear();
         geofenceableShapesByUid.clear();
+        adsbTrackHistory.clearAll();
     }
 }

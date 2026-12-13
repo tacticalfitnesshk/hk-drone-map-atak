@@ -8,6 +8,7 @@ import com.atakmap.android.hkdronemap.plugin.data.ParaglidingParser;
 import com.atakmap.android.hkdronemap.plugin.data.PolygonSimplifier;
 import com.atakmap.android.hkdronemap.plugin.data.PowerGridParser;
 import com.atakmap.android.hkdronemap.plugin.model.AdsbAircraft;
+import com.atakmap.android.hkdronemap.plugin.model.AdsbTrackHistory;
 import com.atakmap.android.hkdronemap.plugin.model.DaylightStatus;
 import com.atakmap.android.hkdronemap.plugin.model.HelipadItem;
 import com.atakmap.android.hkdronemap.plugin.model.LatLon;
@@ -262,5 +263,41 @@ public class HkDroneParsersAndDaylightTest {
         assertEquals("Unknown", unknownAlt.getAltitudeText());
         assertTrue("Unknown-altitude airborne aircraft should be treated as caution orange",
                 unknownAlt.isLowAltitude());
+    }
+
+    @Test
+    public void testAdsbTrackHistoryRecordingAndPruning() {
+        AdsbTrackHistory history = new AdsbTrackHistory();
+        long t0 = 1_700_000_000_000L;
+
+        AdsbAircraft p1 = new AdsbAircraft("78920C", "GFS175", "B-LVH", "EC75", "AIRBUS H175", "A7",
+                22.3000, 114.1000, 1500, false, 110.0, 90.0, 0, "7000", 0.2);
+        // Jitter move (< 20 m) should be deduplicated
+        AdsbAircraft p1Jitter = new AdsbAircraft("78920C", "GFS175", "B-LVH", "EC75", "AIRBUS H175", "A7",
+                22.30005, 114.10005, 1500, false, 110.0, 90.0, 0, "7000", 0.2);
+        // Real move (~1.08 nm north)
+        AdsbAircraft p2 = new AdsbAircraft("78920C", "GFS175", "B-LVH", "EC75", "AIRBUS H175", "A7",
+                22.3180, 114.1000, 1600, false, 115.0, 0.0, 128, "7000", 0.1);
+        AdsbAircraft other = new AdsbAircraft("781978", "CCA8352", "B-30FU", "A20N", "A320neo", "A3",
+                22.4000, 114.2000, 12000, false, 380.0, 45.0, 0, "3161", 0.2);
+
+        history.recordSnapshot(java.util.Arrays.asList(p1, other), t0);
+        history.recordSnapshot(java.util.Collections.singletonList(p1Jitter), t0 + 10_000L);
+        history.recordSnapshot(java.util.Collections.singletonList(p2), t0 + 20_000L);
+
+        assertEquals(2, history.getTrackPoints(p1.uid).size());
+        assertTrue("Expected ~1.08 nm track distance", history.getTrackDistanceNm(p1.uid) > 1.0);
+
+        assertTrue(history.toggleTracking(p1.uid));
+        assertTrue(history.isTracking(p1.uid));
+        assertEquals(1, history.getTrackedCount());
+
+        // After 15 minutes, untracked aircraft is pruned while tracked aircraft trail is preserved
+        history.recordSnapshot(java.util.Collections.emptyList(), t0 + 15L * 60L * 1000L);
+        assertEquals(0, history.getTrackPoints(other.uid).size());
+        assertEquals(2, history.getTrackPoints(p1.uid).size());
+
+        assertEquals(1, history.clearAllTracked());
+        assertEquals(0, history.getTrackedCount());
     }
 }

@@ -54,6 +54,7 @@
   const powerLineGroup = L.layerGroup();
   const powerTowerGroup = L.layerGroup();
   const paraglidingLayerGroup = L.layerGroup().addTo(map);
+  const adsbTrackLayerGroup = L.layerGroup().addTo(map);
   const adsbLayerGroup = L.layerGroup().addTo(map);
 
   // --- State ---
@@ -64,6 +65,9 @@
     powerTowers: [],
     paraglidingAreas: [],
     adsbAircraft: [],
+    adsbHistory: new Map(),      // uid -> Array<[lat, lon]>
+    adsbLastKnown: new Map(),    // uid -> item
+    trackedAdsbUids: new Set(),  // uids actively drawing flight paths
     adsbSource: 'airplanes.live',
     adsbTimer: null,
     adsbApiKey: localStorage.getItem('hkdm_airplanes_live_key') || '',
@@ -276,6 +280,10 @@
     const gfBtn = document.getElementById('btn-inspector-geofence');
     gfBtn.classList.toggle('hidden', !item.geofenceable);
     refreshInspectorGeofenceButton();
+
+    const trkBtn = document.getElementById('btn-inspector-track');
+    trkBtn.classList.toggle('hidden', !item.trackableAdsb);
+    refreshTrackButtons();
 
     const scrollEl = document.querySelector('.pane-scroll');
     if (scrollEl) scrollEl.scrollTo({ top: 0, behavior: 'smooth' });
@@ -760,6 +768,112 @@
     }
   }
 
+  function recordAdsbPosition(item) {
+    state.adsbLastKnown.set(item.uid, item);
+    let trail = state.adsbHistory.get(item.uid);
+    if (!trail) {
+      trail = [];
+      state.adsbHistory.set(item.uid, trail);
+    }
+    const last = trail[trail.length - 1];
+    if (!last || haversineMeters(last[0], last[1], item.lat, item.lon) >= 20) {
+      trail.push([item.lat, item.lon]);
+      if (trail.length > 360) trail.shift();
+    }
+  }
+
+  function computeTrackDistanceNm(uid) {
+    const trail = state.adsbHistory.get(uid);
+    if (!trail || trail.length < 2) return 0;
+    let m = 0;
+    for (let i = 1; i < trail.length; i++) {
+      m += haversineMeters(trail[i - 1][0], trail[i - 1][1], trail[i][0], trail[i][1]);
+    }
+    return m / 1852;
+  }
+
+  function renderAdsbTracks() {
+    adsbTrackLayerGroup.clearLayers();
+    if (!state.mapVisible || !state.layers.adsb) return;
+    state.trackedAdsbUids.forEach((uid) => {
+      const pts = state.adsbHistory.get(uid);
+      if (!pts || pts.length < 2) return;
+      const item = state.adsbLastKnown.get(uid);
+      const color = item && item.isGfs ? '#facc15' : (item && item.isLow ? '#f97316' : '#38bdf8');
+      const weight = item && item.isGfs ? 3.2 : (item && item.isLow ? 2.8 : 2.3);
+      L.polyline(pts, { color, weight, opacity: 0.92 })
+        .addTo(adsbTrackLayerGroup)
+        .on('click', () => {
+          if (item) selectAdsbAircraft(item);
+        });
+    });
+    refreshTrackButtons();
+  }
+
+  function refreshTrackButtons() {
+    const clearBtn = document.getElementById('btn-clear-adsb-tracks');
+    if (clearBtn) {
+      const n = state.trackedAdsbUids.size;
+      clearBtn.classList.toggle('hidden', n === 0);
+      if (n > 0) clearBtn.textContent = `Clear Tracks (${n})`;
+    }
+    const trkBtn = document.getElementById('btn-inspector-track');
+    if (trkBtn && state.selected && state.selected.trackableAdsb) {
+      const tracked = state.trackedAdsbUids.has(state.selected.uid);
+      trkBtn.textContent = tracked ? 'Stop Track' : 'Track Flight';
+      trkBtn.classList.toggle('danger', tracked);
+      trkBtn.classList.toggle('primary', !tracked);
+    }
+  }
+
+  function selectAdsbAircraft(item) {
+    const altStr = item.altFt != null
+      ? `${item.altFt.toLocaleString()} ft (${Math.round(item.altFt * 0.3048)} m)`
+      : 'Unknown';
+    const vsStr = typeof item.baroRate === 'number'
+      ? (Math.abs(item.baroRate) < 64 ? 'Level' : `${item.baroRate > 0 ? '+' : ''}${item.baroRate} fpm`)
+      : 'N/A';
+    let categoryLabel;
+    if (item.isGfs) {
+      const kindStr = item.gfsKind === 'HELICOPTER' ? 'HELICOPTER' : (item.gfsKind === 'PROP' ? 'PATROL PROP' : 'SAR JET');
+      categoryLabel = `HK GOVERNMENT FLYING SERVICE (GFS) · ${kindStr}`;
+    } else {
+      categoryLabel = item.isHeli
+        ? 'LIVE ADS-B HELICOPTER (30 NM HK)'
+        : (item.isLow ? 'LIVE ADS-B AIRCRAFT · LOW ALTITUDE' : 'LIVE ADS-B AIRCRAFT (30 NM HK)');
+    }
+    const typeStr = item.gfsEntry
+      ? item.gfsEntry.model
+      : `${item.type || 'Unknown'}${item.desc ? ` · ${item.desc}` : ''}`;
+    const agencyLine = item.isGfs
+      ? `Agency: HK Government Flying Service${item.gfsEntry ? ` · ${item.gfsEntry.role}` : ''}\n`
+      : '';
+    const isTracked = state.trackedAdsbUids.has(item.uid);
+    const pts = (state.adsbHistory.get(item.uid) || []).length;
+    const distTrackNm = computeTrackDistanceNm(item.uid);
+    const trackLine = isTracked
+      ? `Track: ACTIVE (${pts} pts · ${distTrackNm.toFixed(1)} nm drawn)\n`
+      : '';
+    selectFeature({
+      uid: item.uid,
+      category: categoryLabel,
+      title: item.reg && item.reg !== item.label ? `${item.label} (${item.reg})` : item.label,
+      details:
+        agencyLine +
+        trackLine +
+        `Type: ${typeStr} · Cat: ${item.category || 'N/A'} · ICAO: ${item.hex}\n` +
+        `Alt: ${altStr} · V/S: ${vsStr}\n` +
+        `Speed: ${typeof item.gs === 'number' ? `${Math.round(item.gs)} kt` : 'N/A'} · Track: ${typeof item.track === 'number' ? `${String(Math.round(item.track)).padStart(3, '0')}°` : 'N/A'} · Squawk: ${item.squawk || 'N/A'}\n` +
+        `Dist from HK: ${item.distNm.toFixed(1)} nm · Coords: ${item.lat.toFixed(4)}° N, ${item.lon.toFixed(4)}° E\n` +
+        `Feed: ${state.adsbSource}`,
+      lat: item.lat,
+      lon: item.lon,
+      zoom: 12,
+      geofenceable: false,
+      trackableAdsb: true,
+    });
+  }
+
   async function refreshAdsb() {
     if (!state.mapVisible || !state.layers.adsb) return;
     try {
@@ -825,7 +939,9 @@
           gs: a.gs, track: a.track, baroRate: a.baro_rate, squawk: a.squawk || '', distNm, label,
         };
         state.adsbAircraft.push(item);
+        recordAdsbPosition(item);
 
+        const isTracked = state.trackedAdsbUids.has(item.uid);
         const markerIcon = gfs.isGfs
           ? L.divIcon({
               className: '',
@@ -842,43 +958,17 @@
 
         L.marker([a.lat, a.lon], {
           icon: markerIcon,
-          zIndexOffset: gfs.isGfs ? 500 : (isLow ? 200 : 0),
+          zIndexOffset: isTracked ? 700 : (gfs.isGfs ? 500 : (isLow ? 200 : 0)),
         })
           .addTo(adsbLayerGroup)
-          .on('click', () => {
-            const altStr = onGround ? 'ON GROUND' : (altFt != null ? `${altFt.toLocaleString()} ft (${Math.round(altFt * 0.3048)} m)` : 'Unknown');
-            const vsStr = typeof a.baro_rate === 'number' ? (Math.abs(a.baro_rate) < 64 ? 'Level' : `${a.baro_rate > 0 ? '+' : ''}${a.baro_rate} fpm`) : 'N/A';
-            let categoryLabel;
-            if (item.isGfs) {
-              const kindStr = item.gfsKind === 'HELICOPTER' ? 'HELICOPTER' : (item.gfsKind === 'PROP' ? 'PATROL PROP' : 'SAR JET');
-              categoryLabel = `HK GOVERNMENT FLYING SERVICE (GFS) · ${kindStr}`;
-            } else {
-              categoryLabel = isHeli ? 'LIVE ADS-B HELICOPTER (30 NM HK)' : (isLow ? 'LIVE ADS-B AIRCRAFT · LOW ALTITUDE' : 'LIVE ADS-B AIRCRAFT (30 NM HK)');
-            }
-            const typeStr = item.gfsEntry
-              ? item.gfsEntry.model
-              : `${tCode || 'Unknown'}${item.desc ? ` · ${item.desc}` : ''}`;
-            const agencyLine = item.isGfs
-              ? `Agency: HK Government Flying Service${item.gfsEntry ? ` · ${item.gfsEntry.role}` : ''}\n`
-              : '';
-            selectFeature({
-              uid: item.uid,
-              category: categoryLabel,
-              title: reg && reg !== label ? `${label} (${reg})` : label,
-              details:
-                agencyLine +
-                `Type: ${typeStr} · Cat: ${item.category || 'N/A'} · ICAO: ${hex}\n` +
-                `Alt: ${altStr} · V/S: ${vsStr}\n` +
-                `Speed: ${typeof a.gs === 'number' ? `${Math.round(a.gs)} kt` : 'N/A'} · Track: ${typeof a.track === 'number' ? `${String(Math.round(a.track)).padStart(3, '0')}°` : 'N/A'} · Squawk: ${item.squawk || 'N/A'}\n` +
-                `Dist from HK: ${distNm.toFixed(1)} nm · Coords: ${a.lat.toFixed(4)}° N, ${a.lon.toFixed(4)}° E\n` +
-                `Feed: ${state.adsbSource}`,
-              lat: a.lat,
-              lon: a.lon,
-              zoom: 12,
-              geofenceable: false,
-            });
-          });
+          .on('click', () => selectAdsbAircraft(item));
       });
+
+      renderAdsbTracks();
+      if (state.selected && state.selected.trackableAdsb) {
+        const updated = state.adsbLastKnown.get(state.selected.uid);
+        if (updated) selectAdsbAircraft(updated);
+      }
 
       const gfsText = gfsCount > 0 ? ` · ${gfsCount} GFS` : '';
       document.getElementById('adsb-count-text').textContent =
@@ -972,14 +1062,18 @@
     const adsbOn = mapOn && state.layers.adsb;
     document.getElementById('adsb-key-row').classList.toggle('hidden', !adsbOn);
     if (adsbOn) {
+      if (!map.hasLayer(adsbTrackLayerGroup)) adsbTrackLayerGroup.addTo(map);
       if (!map.hasLayer(adsbLayerGroup)) adsbLayerGroup.addTo(map);
+      renderAdsbTracks();
       if (!state.adsbTimer) {
         document.getElementById('adsb-count-text').textContent = 'Fetching live ADS-B (30 nm HK)...';
         refreshAdsb();
         state.adsbTimer = setInterval(refreshAdsb, 10000);
       }
     } else {
+      if (map.hasLayer(adsbTrackLayerGroup)) map.removeLayer(adsbTrackLayerGroup);
       if (map.hasLayer(adsbLayerGroup)) map.removeLayer(adsbLayerGroup);
+      adsbTrackLayerGroup.clearLayers();
       adsbLayerGroup.clearLayers();
       if (state.adsbTimer) {
         clearInterval(state.adsbTimer);
@@ -1122,6 +1216,28 @@
       );
     } else {
       map.setView([state.selected.lat, state.selected.lon], state.selected.zoom || 13, { animate: true });
+    }
+  });
+
+  document.getElementById('btn-inspector-track').addEventListener('click', () => {
+    if (!state.selected || !state.selected.trackableAdsb) return;
+    const uid = state.selected.uid;
+    if (state.trackedAdsbUids.has(uid)) {
+      state.trackedAdsbUids.delete(uid);
+    } else {
+      state.trackedAdsbUids.add(uid);
+    }
+    renderAdsbTracks();
+    const ac = state.adsbLastKnown.get(uid);
+    if (ac) selectAdsbAircraft(ac);
+  });
+
+  document.getElementById('btn-clear-adsb-tracks').addEventListener('click', () => {
+    state.trackedAdsbUids.clear();
+    renderAdsbTracks();
+    if (state.selected && state.selected.trackableAdsb) {
+      const ac = state.adsbLastKnown.get(state.selected.uid);
+      if (ac) selectAdsbAircraft(ac);
     }
   });
 

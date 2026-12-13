@@ -60,6 +60,7 @@ public final class HkDronePaneController {
     private final Button btnToggleMap;
     private final TextView layersSummaryText;
     private final TextView adsbCountText;
+    private final Button btnClearAdsbTracks;
     private final TextView geofenceArmedBadge;
 
     private final Button btnLayerRfz;
@@ -78,6 +79,7 @@ public final class HkDronePaneController {
     private final TextView inspectorTitle;
     private final TextView inspectorDetails;
     private final Button btnInspectorZoom;
+    private final Button btnInspectorTrack;
     private final Button btnInspectorGeofence;
     private final Button btnInspectorAtakEdit;
 
@@ -115,6 +117,7 @@ public final class HkDronePaneController {
         btnToggleMap = rootView.findViewById(R.id.btn_toggle_map);
         layersSummaryText = rootView.findViewById(R.id.layers_summary_text);
         adsbCountText = rootView.findViewById(R.id.adsb_count_text);
+        btnClearAdsbTracks = rootView.findViewById(R.id.btn_clear_adsb_tracks);
         geofenceArmedBadge = rootView.findViewById(R.id.geofence_armed_badge);
 
         btnLayerRfz = rootView.findViewById(R.id.btn_layer_rfz);
@@ -132,6 +135,7 @@ public final class HkDronePaneController {
         inspectorTitle = rootView.findViewById(R.id.inspector_title);
         inspectorDetails = rootView.findViewById(R.id.inspector_details);
         btnInspectorZoom = rootView.findViewById(R.id.btn_inspector_zoom);
+        btnInspectorTrack = rootView.findViewById(R.id.btn_inspector_track);
         btnInspectorGeofence = rootView.findViewById(R.id.btn_inspector_geofence);
         btnInspectorAtakEdit = rootView.findViewById(R.id.btn_inspector_atak_edit);
 
@@ -279,6 +283,23 @@ public final class HkDronePaneController {
             }
         });
 
+        btnInspectorTrack.setOnClickListener(v -> {
+            if (selectedUid == null || !HkDroneMapController.KIND_ADSB.equals(selectedKind)) return;
+            boolean tracked = mapController.toggleAdsbTrack(selectedUid);
+            showToast(tracked ? "Flight track ON — drawing live path" : "Flight track stopped");
+            refreshTrackButtons();
+            selectFeature(selectedKind, selectedUid, false);
+        });
+
+        btnClearAdsbTracks.setOnClickListener(v -> {
+            int n = mapController.clearAllAdsbTracks();
+            showToast("Cleared " + n + " ADS-B flight track" + (n == 1 ? "" : "s"));
+            refreshTrackButtons();
+            if (HkDroneMapController.KIND_ADSB.equals(selectedKind) && selectedUid != null) {
+                selectFeature(selectedKind, selectedUid, false);
+            }
+        });
+
         btnInspectorGeofence.setOnClickListener(v -> {
             if (selectedUid == null) return;
             boolean armed = mapController.toggleGeoFenceForUid(selectedUid);
@@ -375,6 +396,7 @@ public final class HkDronePaneController {
             if (HkDroneMapController.KIND_ADSB.equals(selectedKind) && selectedUid != null) {
                 selectFeature(selectedKind, selectedUid, false);
             }
+            refreshTrackButtons();
         });
     }
 
@@ -398,6 +420,7 @@ public final class HkDronePaneController {
             selectedKind = kind;
             selectedUid = uid;
             boolean geofenceable = false;
+            boolean trackableAdsb = false;
 
             if (HkDroneMapController.KIND_RFZ.equals(kind)) {
                 RfzZone z = latestSnapshot.findRfzByUid(uid);
@@ -491,7 +514,11 @@ public final class HkDronePaneController {
                 btnInspectorZoom.setText("Zoom");
             } else if (HkDroneMapController.KIND_ADSB.equals(kind)) {
                 AdsbAircraft ac = latestAdsbSnapshot != null ? latestAdsbSnapshot.findByUid(uid) : null;
+                if (ac == null) {
+                    ac = mapController.getLastKnownAdsbAircraft(uid);
+                }
                 if (ac == null) return;
+                trackableAdsb = true;
                 selectedLat = ac.lat;
                 selectedLon = ac.lon;
                 selectedZoomMpp = 12.0;
@@ -536,13 +563,20 @@ public final class HkDronePaneController {
                             ? ("Agency: HK Government Flying Service · " + gfsEntry.role + "\n")
                             : "Agency: HK Government Flying Service (GFS)\n";
                 }
+                boolean isTracked = mapController.isAdsbTracked(ac.uid);
+                int trackPts = mapController.getTrackedAdsbPointCount(ac.uid);
+                double trackNm = mapController.getTrackedAdsbDistanceNm(ac.uid);
+                String trackLine = isTracked
+                        ? String.format(Locale.US, "Track: ACTIVE (%d pts · %.1f nm drawn)\n", trackPts, trackNm)
+                        : "";
                 inspectorDetails.setText(String.format(Locale.US,
-                        "%sType: %s · Cat: %s · ICAO: %s\n"
+                        "%s%sType: %s · Cat: %s · ICAO: %s\n"
                                 + "Alt: %s · V/S: %s\n"
                                 + "Speed: %s · Track: %s · Squawk: %s\n"
                                 + "Dist from HK: %.1f nm · Coords: %.4f° N, %.4f° E\n"
                                 + "Feed: %s",
                         gfsLine,
+                        trackLine,
                         typeInfo,
                         ac.category.isEmpty() ? "N/A" : ac.category,
                         ac.hex,
@@ -556,8 +590,12 @@ public final class HkDronePaneController {
                 btnInspectorZoom.setText("Zoom");
             }
 
+            btnInspectorTrack.setVisibility(trackableAdsb ? View.VISIBLE : View.GONE);
             btnInspectorGeofence.setVisibility(geofenceable ? View.VISIBLE : View.GONE);
             btnInspectorAtakEdit.setVisibility(geofenceable ? View.VISIBLE : View.GONE);
+            if (trackableAdsb) {
+                refreshTrackButtons();
+            }
             if (geofenceable) {
                 refreshInspectorGeofenceButtons();
             }
@@ -569,6 +607,20 @@ public final class HkDronePaneController {
                 mapController.panTo(selectedLat, selectedLon, selectedZoomMpp);
             }
         });
+    }
+
+    private void refreshTrackButtons() {
+        int trackedCount = mapController.getTrackedAdsbCount();
+        btnClearAdsbTracks.setVisibility(trackedCount > 0 ? View.VISIBLE : View.GONE);
+        if (trackedCount > 0) {
+            btnClearAdsbTracks.setText("Clear Tracks (" + trackedCount + ")");
+        }
+        if (selectedUid != null && HkDroneMapController.KIND_ADSB.equals(selectedKind)) {
+            boolean tracked = mapController.isAdsbTracked(selectedUid);
+            btnInspectorTrack.setText(tracked ? "Stop Track" : "Track Flight");
+            btnInspectorTrack.setBackgroundResource(
+                    tracked ? R.drawable.bg_btn_danger : R.drawable.bg_btn_primary);
+        }
     }
 
     private void refreshInspectorGeofenceButtons() {

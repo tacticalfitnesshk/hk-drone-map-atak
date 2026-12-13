@@ -63,6 +63,7 @@
           </div>
           <div class="inspector-actions">
             <button id="btn-inspector-zoom" class="btn neutral">Prohibition 2.5km</button>
+            <button id="btn-inspector-track" class="btn primary hidden">Track Flight</button>
             <button id="btn-inspector-geofence" class="btn primary hidden">Make Geofence</button>
           </div>
         </section>
@@ -95,7 +96,10 @@
 
           <div class="card" style="margin-top:6px;">
             <div id="layers-summary-text" class="toggle-sub">Loading RFZ, Helipads (&gt;z14), Cables &amp; Towers (&gt;z17), Paragliding...</div>
-            <div id="adsb-count-text" class="sync-status" style="margin-top:3px;">Fetching live ADS-B (30 nm HK · 10s refresh)...</div>
+            <div class="card-header-row" style="margin-top:3px;gap:6px;">
+              <div id="adsb-count-text" class="sync-status" style="margin-top:0;">Fetching live ADS-B (30 nm HK · 10s refresh)...</div>
+              <button id="btn-clear-adsb-tracks" class="mini-btn hidden" style="border-color:#f87171;background:#5c1318;">Clear Tracks</button>
+            </div>
             <div class="adsb-legend" style="margin-left:0;">
               <span><i class="dot" style="background:#a3e635"></i>&gt;3000ft</span>
               <span><i class="dot" style="background:#f97316"></i>≤3000ft/Unk</span>
