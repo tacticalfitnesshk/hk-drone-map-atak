@@ -71,7 +71,6 @@
     simMinutes: null, // null => live HKT
     armedUids: new Set(),
     layerByUid: new Map(),
-    prohibBadgeMarker: null,
     selected: null,
     droneMarker: null,
   };
@@ -187,22 +186,11 @@
       const armed = state.armedUids.has(uid);
       if (uid === PROHIBITION.uid) {
         layer.setStyle({
-          color: armed ? '#facc15' : '#ff1744',
-          fillColor: armed ? '#dc2626' : '#d50000',
-          fillOpacity: armed ? 0.40 : 0.28,
-          weight: armed ? 3.5 : 2.5,
-          dashArray: armed ? null : '8 5',
+          color: armed ? '#facc15' : '#ef4444',
+          fillColor: armed ? '#f97316' : '#e53935',
+          fillOpacity: armed ? 0.35 : 0.22,
+          weight: armed ? 2.8 : 1.3,
         });
-        if (state.prohibBadgeMarker) {
-          state.prohibBadgeMarker.setIcon(
-            L.divIcon({
-              className: '',
-              html: `<div class="prohib-icon ${armed ? 'armed' : ''}">NO FLY</div>`,
-              iconSize: [34, 34],
-              iconAnchor: [17, 17],
-            })
-          );
-        }
       } else if (uid.startsWith('hkdm-pg-')) {
         layer.setStyle({
           color: armed ? '#facc15' : '#00e5ff',
@@ -349,11 +337,10 @@
 
     const prohibCircle = L.circle([PROHIBITION.lat, PROHIBITION.lon], {
       radius: PROHIBITION.radiusMeters,
-      color: '#ff1744',
-      fillColor: '#d50000',
-      fillOpacity: 0.28,
-      weight: 2.5,
-      dashArray: '8 5',
+      color: '#ef4444',
+      fillColor: '#e53935',
+      fillOpacity: 0.22,
+      weight: 1.3,
     }).addTo(rfzLayerGroup);
 
     const openProhib = () =>
@@ -373,17 +360,6 @@
 
     prohibCircle.on('click', openProhib);
     state.layerByUid.set(PROHIBITION.uid, prohibCircle);
-
-    state.prohibBadgeMarker = L.marker([PROHIBITION.lat, PROHIBITION.lon], {
-      icon: L.divIcon({
-        className: '',
-        html: '<div class="prohib-icon">NO FLY</div>',
-        iconSize: [34, 34],
-        iconAnchor: [17, 17],
-      }),
-    })
-      .addTo(rfzLayerGroup)
-      .on('click', openProhib);
 
     // 2. Daily CAD RFZ Polygons
     const features = (rfzPayload.data && rfzPayload.data.rfzFeatures) || [];
@@ -473,14 +449,14 @@
     });
 
     document.getElementById('helipad-count-text').textContent =
-      `${state.helipads.length} HK Helipads (Helipads.kml · zoom > 20)`;
+      `${state.helipads.length} HK Helipads (Helipads.kml · zoom > 14)`;
     refreshVisibleHelipads();
   }
 
   function refreshVisibleHelipads() {
     helipadLayerGroup.clearLayers();
     if (!document.getElementById('toggle-helipads').checked) return;
-    if (map.getZoom() <= 20) return;
+    if (map.getZoom() <= 14) return;
     const bounds = map.getBounds();
     const heliIcon = L.divIcon({
       className: '',
@@ -502,7 +478,7 @@
               `Coords: ${pad.lat.toFixed(5)}° N, ${pad.lon.toFixed(5)}° E`,
             lat: pad.lat,
             lon: pad.lon,
-            zoom: 21,
+            zoom: 16,
             geofenceable: false,
           })
         );

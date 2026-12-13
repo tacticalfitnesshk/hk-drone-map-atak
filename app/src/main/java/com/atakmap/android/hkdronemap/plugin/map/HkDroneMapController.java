@@ -58,9 +58,9 @@ public final class HkDroneMapController {
     public static final String KIND_ADSB = "adsb";
     private static final String UID_ADSB_RANGE_RING = "hkdm-adsb-30nm-ring";
 
-    // Render electrical cable towers after zoom level 17 (~1.1 m/px) and helipads after zoom level 20 (~0.138 m/px) at HK latitude
+    // Render electrical cable towers after zoom level 17 (~1.1 m/px) and helipads after zoom level 14 (~8.84 m/px) at HK latitude
     private static final double TOWER_MAX_RESOLUTION_MPP = 1.1;
-    private static final double HELIPAD_MAX_RESOLUTION_MPP = 0.138;
+    private static final double HELIPAD_MAX_RESOLUTION_MPP = 8.84;
     private static final int MAX_VISIBLE_TOWERS = 600;
 
     public interface FeatureSelectionListener {
@@ -84,7 +84,6 @@ public final class HkDroneMapController {
 
     private final Map<String, Shape> rfzShapesByUid = new HashMap<>();
     private final Map<String, Shape> geofenceableShapesByUid = new HashMap<>();
-    private Marker prohibitionCenterMarker;
 
     private DroneMapSnapshot currentSnapshot;
     private AdsbSnapshot currentAdsbSnapshot;
@@ -366,7 +365,6 @@ public final class HkDroneMapController {
         if (disposed || currentSnapshot == null) return;
         rfzGroup.clearItems();
         rfzShapesByUid.clear();
-        prohibitionCenterMarker = null;
 
         // Keep paragliding shapes in geofenceableShapesByUid while clearing old RFZ entries
         List<String> toRemove = new ArrayList<>();
@@ -390,9 +388,9 @@ public final class HkDroneMapController {
                     circle.setCenterPoint(GeoPointMetaData.wrap(
                             new GeoPoint(zone.center.lat, zone.center.lon)));
                     circle.setRadius(zone.radiusMeters);
-                    circle.setStrokeColor(isArmed ? 0xFFFACC15 : 0xFFFF1744);
-                    circle.setFillColor(isArmed ? 0x66DC2626 : 0x4AD50000);
-                    circle.setStrokeWeight(isArmed ? 4.5 : 3.2);
+                    circle.setStrokeColor(isArmed ? 0xFFFACC15 : 0xFFE53935);
+                    circle.setFillColor(isArmed ? 0x55F97316 : 0x38E53935);
+                    circle.setStrokeWeight(isArmed ? 3.5 : 1.8);
                     circle.setMovable(false);
                     circle.setEditable(false);
                     circle.setClickable(true);
@@ -406,24 +404,6 @@ public final class HkDroneMapController {
                     suppressCircleLabelsAndBindClick(circle, KIND_RFZ, zone.uid);
                     rfzShapesByUid.put(zone.uid, circle);
                     geofenceableShapesByUid.put(zone.uid, circle);
-
-                    Marker centerMarker = new Marker(
-                            new GeoPoint(zone.center.lat, zone.center.lon),
-                            zone.uid + "-label");
-                    centerMarker.setTitle(zone.name);
-                    centerMarker.setType("u-d-hkdm-prohib");
-                    centerMarker.setMetaBoolean("adapt_marker_icon", false);
-                    centerMarker.setIcon(iconFactory.getProhibitionCenterIcon(isArmed));
-                    centerMarker.setShowLabel(false);
-                    centerMarker.setClickable(true);
-                    centerMarker.setMetaBoolean("ignoreMenu", true);
-                    centerMarker.setMetaBoolean("nevercot", true);
-                    centerMarker.setMetaBoolean("archive", false);
-                    centerMarker.setMetaBoolean("movable", false);
-                    centerMarker.setMetaString(META_KIND, KIND_RFZ);
-                    centerMarker.setMetaString(META_TARGET_UID, zone.uid);
-                    rfzGroup.addItem(centerMarker);
-                    prohibitionCenterMarker = centerMarker;
                 } catch (Exception e) {
                     Log.e(TAG, "Error rendering Prohibition Circle", e);
                 }
@@ -723,14 +703,11 @@ public final class HkDroneMapController {
             Shape shape = entry.getValue();
             boolean isArmed = armedUids.contains(uid);
             if (RfzZone.PROHIBITION_UID.equals(uid)) {
-                shape.setStrokeColor(isArmed ? 0xFFFACC15 : 0xFFFF1744);
-                shape.setFillColor(isArmed ? 0x66DC2626 : 0x4AD50000);
-                shape.setStrokeWeight(isArmed ? 4.5 : 3.2);
+                shape.setStrokeColor(isArmed ? 0xFFFACC15 : 0xFFE53935);
+                shape.setFillColor(isArmed ? 0x55F97316 : 0x38E53935);
+                shape.setStrokeWeight(isArmed ? 3.5 : 1.8);
                 if (shape instanceof DrawingCircle) {
                     suppressCircleLabelsAndBindClick((DrawingCircle) shape, KIND_RFZ, uid);
-                }
-                if (prohibitionCenterMarker != null) {
-                    prohibitionCenterMarker.setIcon(iconFactory.getProhibitionCenterIcon(isArmed));
                 }
             } else if (uid.startsWith("hkdm-pg-")) {
                 shape.setStrokeColor(isArmed ? 0xFFFACC15 : 0xFF00E5FF);

@@ -313,7 +313,7 @@
                             android:id="@+id/helipad_count_text"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Bundled Helipads.kml (zoom &gt; 20)"
+                            android:text="Bundled Helipads.kml (zoom &gt; 14)"
                             android:textColor="@color/hkdm_text_secondary"
                             android:textSize="10sp" />
                     </LinearLayout>
