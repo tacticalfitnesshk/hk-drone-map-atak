@@ -46,3 +46,8 @@ See [`databases/README.md`](databases/README.md) for the complete dataset invent
    takwerx plugin app/build/outputs/apk/civ/debug/ATAK-Plugin-hk-drone-map-0.1--5.7.0-civ-debug.apk
    takwerx atak
    ```
+
+## Releases & Update History
+
+- See [`CHANGELOG.md`](CHANGELOG.md) for the complete version history and SHA-256 checksums.
+- **Current Release**: **V1 (`v1.0.0`)** — `2026-12-13` (TAK.gov signed `civ-release` APK & AAB for ATAK-CIV 5.7.0).

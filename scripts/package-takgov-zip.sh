@@ -7,7 +7,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PLUGIN_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 PLUGIN_NAME="$(basename "$PLUGIN_DIR")"
-OUT_DIR="${1:-/Users/jy/Projects/ATAK/dist}"
+OUT_DIR="${1:-$PWD/../../dist}"
 OUT_ZIP="${OUT_DIR}/${PLUGIN_NAME}-takgov-pipeline.zip"
 
 mkdir -p "$OUT_DIR"

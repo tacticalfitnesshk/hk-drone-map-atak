@@ -22,3 +22,7 @@ captures/
 __pycache__/
 *.pyc
 .venv/
+
+# Release binaries & TAK.gov reports (published via GitHub Releases; SHA256SUMS.txt stays tracked)
+releases/*/reports/
+releases/*/*.zip

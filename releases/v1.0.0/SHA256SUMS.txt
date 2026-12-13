@@ -1,0 +1,3 @@
+99e470fa9a9525995ee0c6d39ca76f4abb33b2ec59f96f95af597cb87a307966  ATAK-Plugin-hk-drone-map-0.1--5.7.0-civ-release.apk
+f7532be4ef5e8269d3f29797e930b62e757cc24c6da656003fcc72bd8e02dfda  ATAK-Plugin-hk-drone-map-0.1--5.7.0-civ-release.aab
+ddccbc414beb3e300fcb4613933fc7576ec31bacfabf31322ed370d050915180  HKDroneMap-v1.0.0-takgov-reports.zip
