@@ -3,9 +3,5 @@
     <!-- App -->
     <string name="app_name">HK Drone Map</string>
     <!-- description -->
-    <string name="app_desc">HK Drone Map plugin for ATAK-CIV 5.7.0</string>
-
-
-
-
+    <string name="app_desc">Hong Kong drone situational awareness plugin for ATAK-CIV 5.7.0: CAD daily RFZ &amp; 2.5 km Prohibition Area direct geofencing, HK helipads, overhead power cables/towers, CAD paragliding areas, HKO sunrise/sunset daylight status, and live 30 nm ADS-B traffic with HK GFS markers.</string>
 </resources>

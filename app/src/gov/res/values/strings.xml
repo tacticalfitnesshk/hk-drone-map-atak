@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_desc">This plugin demonstrate bare bones plugin UI, and may be used to start a new plugin project\n\nDISTRIBUTION STATEMENT A. Approved for public release: distribution unlimited.</string>
-
-    <!-- will be wired in for 4.4 if the above is deemed acceptable -->
+    <string name="app_desc">Hong Kong drone situational awareness plugin for ATAK: CAD daily RFZ &amp; 2.5 km Prohibition Area direct geofencing, HK helipads, overhead power cables/towers, CAD paragliding areas, HKO sunrise/sunset daylight status, and live 30 nm ADS-B traffic with HK GFS markers.\n\nDISTRIBUTION STATEMENT A. Approved for public release: distribution unlimited.</string>
     <string name="app_distro_statement">DISTRIBUTION STATEMENT A. Approved for public release: distribution unlimited.</string>
-
-
 </resources>

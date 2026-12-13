@@ -76,7 +76,6 @@ plugins {
 }
 apply {
     plugin("atak-takdev-plugin")
-    from("../gradle/typst.gradle")
 }
 
 allprojects {
