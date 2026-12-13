@@ -58,8 +58,9 @@ public final class HkDroneMapController {
     public static final String KIND_ADSB = "adsb";
     private static final String UID_ADSB_RANGE_RING = "hkdm-adsb-30nm-ring";
 
-    // Render electrical cable towers & helipads only after zoom level 17 (~1.1 m/pixel at HK latitude 22.3°N)
-    private static final double DETAIL_MARKER_MAX_RESOLUTION_MPP = 1.1;
+    // Render electrical cable towers after zoom level 17 (~1.1 m/px) and helipads after zoom level 20 (~0.138 m/px) at HK latitude
+    private static final double TOWER_MAX_RESOLUTION_MPP = 1.1;
+    private static final double HELIPAD_MAX_RESOLUTION_MPP = 0.138;
     private static final int MAX_VISIBLE_TOWERS = 600;
 
     public interface FeatureSelectionListener {
@@ -467,7 +468,7 @@ public final class HkDroneMapController {
         if (!showHelipads) return;
 
         double mpp = mapView.getMapResolution();
-        if (mpp > DETAIL_MARKER_MAX_RESOLUTION_MPP) {
+        if (mpp > HELIPAD_MAX_RESOLUTION_MPP) {
             return;
         }
 
@@ -555,7 +556,7 @@ public final class HkDroneMapController {
         if (!showPowerGrid) return;
 
         double mpp = mapView.getMapResolution();
-        if (mpp > DETAIL_MARKER_MAX_RESOLUTION_MPP) {
+        if (mpp > TOWER_MAX_RESOLUTION_MPP) {
             // Zoomed out beyond zoom level 17 — lines show the full network cleanly
             return;
         }

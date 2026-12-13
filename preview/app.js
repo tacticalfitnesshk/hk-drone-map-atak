@@ -13,6 +13,7 @@
   const map = L.map('map', {
     center: [22.332, 114.135],
     zoom: 11,
+    maxZoom: 22,
     zoomControl: true,
     preferCanvas: true,
   });
@@ -22,17 +23,18 @@
       'https://mapapi.geodata.gov.hk/gs/api/v1.0.0/xyz/basemap/wgs84/{z}/{x}/{y}.png',
       {
         attribution: '&copy; Lands Department, HKSARG',
-        maxZoom: 19,
+        maxNativeZoom: 19,
+        maxZoom: 22,
         className: 'hk-dark-tiles',
       }
     ),
     satellite: L.tileLayer(
       'https://mapapi.geodata.gov.hk/gs/api/v1.0.0/xyz/imagery/wgs84/{z}/{x}/{y}.png',
-      { attribution: '&copy; Lands Department, HKSARG (Aerial Imagery)', maxZoom: 19 }
+      { attribution: '&copy; Lands Department, HKSARG (Aerial Imagery)', maxNativeZoom: 19, maxZoom: 22 }
     ),
     osm: L.tileLayer(
       'https://mapapi.geodata.gov.hk/gs/api/v1.0.0/xyz/basemap/wgs84/{z}/{x}/{y}.png',
-      { attribution: '&copy; Lands Department, HKSARG', maxZoom: 19 }
+      { attribution: '&copy; Lands Department, HKSARG', maxNativeZoom: 19, maxZoom: 22 }
     ),
   };
   let activeBasemap = basemaps.dark.addTo(map);
@@ -471,14 +473,14 @@
     });
 
     document.getElementById('helipad-count-text').textContent =
-      `${state.helipads.length} HK Helipads (Helipads.kml · zoom > 17)`;
+      `${state.helipads.length} HK Helipads (Helipads.kml · zoom > 20)`;
     refreshVisibleHelipads();
   }
 
   function refreshVisibleHelipads() {
     helipadLayerGroup.clearLayers();
     if (!document.getElementById('toggle-helipads').checked) return;
-    if (map.getZoom() <= 17) return;
+    if (map.getZoom() <= 20) return;
     const bounds = map.getBounds();
     const heliIcon = L.divIcon({
       className: '',
@@ -500,7 +502,7 @@
               `Coords: ${pad.lat.toFixed(5)}° N, ${pad.lon.toFixed(5)}° E`,
             lat: pad.lat,
             lon: pad.lon,
-            zoom: 18,
+            zoom: 21,
             geofenceable: false,
           })
         );
