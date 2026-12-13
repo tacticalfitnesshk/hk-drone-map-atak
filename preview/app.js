@@ -548,8 +548,8 @@
       return;
     }
     const z = map.getZoom();
-    if (z <= 11) {
-      hudTowers.textContent = `Lines visible · Zoom > 11 for ${state.powerTowers.length} towers`;
+    if (z <= 17) {
+      hudTowers.textContent = `Lines visible · Zoom > 17 for ${state.powerTowers.length} towers`;
       return;
     }
     const bounds = map.getBounds();

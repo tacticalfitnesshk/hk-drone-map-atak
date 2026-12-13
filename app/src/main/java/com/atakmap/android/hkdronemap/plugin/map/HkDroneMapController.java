@@ -58,8 +58,8 @@ public final class HkDroneMapController {
     public static final String KIND_ADSB = "adsb";
     private static final String UID_ADSB_RANGE_RING = "hkdm-adsb-30nm-ring";
 
-    // Render electrical cable tower markers when zoom level > 11 (~70 m/pixel at HK latitude 22.3°N)
-    private static final double TOWER_MAX_RESOLUTION_MPP = 70.0;
+    // Render electrical cable tower markers only after zoom level 17 (~1.1 m/pixel at HK latitude 22.3°N)
+    private static final double TOWER_MAX_RESOLUTION_MPP = 1.1;
     private static final int MAX_VISIBLE_TOWERS = 600;
 
     public interface FeatureSelectionListener {

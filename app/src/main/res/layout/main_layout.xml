@@ -363,7 +363,7 @@
                             android:id="@+id/power_count_text"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="HK transmission lines &amp; pylons (towers at zoom &gt; 11)"
+                            android:text="HK transmission lines &amp; pylons (towers at zoom &gt; 17)"
                             android:textColor="@color/hkdm_text_secondary"
                             android:textSize="10sp" />
                     </LinearLayout>
