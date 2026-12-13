@@ -268,7 +268,7 @@ public final class HkDronePaneController {
                     "%d CAD RFZs + 2.5km Prohibition (22.3133°N, 114.0433°E)",
                     snapshot.getCadRfzCount()));
             helipadCountText.setText(String.format(Locale.US,
-                    "%d HK Helipads (Helipads.kml)", snapshot.helipads.size()));
+                    "%d HK Helipads (Helipads.kml · zoom > 17)", snapshot.helipads.size()));
             powerCountText.setText(String.format(Locale.US,
                     "%d overhead lines · %d cable towers (zoom > 17)",
                     snapshot.powerLines.size(), snapshot.powerTowers.size()));

@@ -58,8 +58,8 @@ public final class HkDroneMapController {
     public static final String KIND_ADSB = "adsb";
     private static final String UID_ADSB_RANGE_RING = "hkdm-adsb-30nm-ring";
 
-    // Render electrical cable tower markers only after zoom level 17 (~1.1 m/pixel at HK latitude 22.3°N)
-    private static final double TOWER_MAX_RESOLUTION_MPP = 1.1;
+    // Render electrical cable towers & helipads only after zoom level 17 (~1.1 m/pixel at HK latitude 22.3°N)
+    private static final double DETAIL_MARKER_MAX_RESOLUTION_MPP = 1.1;
     private static final int MAX_VISIBLE_TOWERS = 600;
 
     public interface FeatureSelectionListener {
@@ -94,7 +94,10 @@ public final class HkDroneMapController {
     private boolean showAdsb = false;
     private boolean disposed = false;
 
-    private final Runnable refreshTowersTask = this::rebuildVisibleTowers;
+    private final Runnable refreshZoomDetailTask = () -> {
+        rebuildVisibleTowers();
+        rebuildHelipadsLayer();
+    };
 
     private final MapEventDispatcher.MapEventDispatchListener itemClickListener =
             this::handleItemClick;
@@ -111,9 +114,9 @@ public final class HkDroneMapController {
     }
 
     private final MapView.OnMapMovedListener mapMovedListener = (view, animate) -> {
-        if (disposed || !showPowerGrid) return;
-        mainHandler.removeCallbacks(refreshTowersTask);
-        mainHandler.postDelayed(refreshTowersTask, 250L);
+        if (disposed || (!showPowerGrid && !showHelipads)) return;
+        mainHandler.removeCallbacks(refreshZoomDetailTask);
+        mainHandler.postDelayed(refreshZoomDetailTask, 250L);
     };
 
     private final RfzGeoFenceController.FenceStateListener fenceStateListener = armedUids ->
@@ -218,8 +221,10 @@ public final class HkDroneMapController {
         mainHandler.post(() -> {
             if (disposed) return;
             helipadGroup.setVisible(visible);
-            if (visible && helipadGroup.getItemCount() == 0 && currentSnapshot != null) {
+            if (visible && currentSnapshot != null) {
                 rebuildHelipadsLayer();
+            } else if (!visible) {
+                helipadGroup.clearItems();
             }
         });
     }
@@ -461,8 +466,23 @@ public final class HkDroneMapController {
         helipadGroup.clearItems();
         if (!showHelipads) return;
 
+        double mpp = mapView.getMapResolution();
+        if (mpp > DETAIL_MARKER_MAX_RESOLUTION_MPP) {
+            return;
+        }
+
+        GeoBounds bounds = mapView.getBounds();
+        if (bounds == null) return;
+        double north = bounds.getNorth();
+        double south = bounds.getSouth();
+        double east = bounds.getEast();
+        double west = bounds.getWest();
+
         com.atakmap.coremap.maps.assets.Icon heliIcon = iconFactory.getHelipadIcon(false);
         for (HelipadItem pad : currentSnapshot.helipads) {
+            if (pad.lat < south || pad.lat > north || pad.lon < west || pad.lon > east) {
+                continue;
+            }
             Marker m = new Marker(new GeoPoint(pad.lat, pad.lon, pad.getElevationMeters()), pad.uid);
             String label = pad.localCode.isEmpty() ? pad.name : (pad.localCode + " · " + pad.name);
             m.setTitle(label);
@@ -535,8 +555,8 @@ public final class HkDroneMapController {
         if (!showPowerGrid) return;
 
         double mpp = mapView.getMapResolution();
-        if (mpp > TOWER_MAX_RESOLUTION_MPP) {
-            // Zoomed out beyond district scale — lines show the full network cleanly
+        if (mpp > DETAIL_MARKER_MAX_RESOLUTION_MPP) {
+            // Zoomed out beyond zoom level 17 — lines show the full network cleanly
             return;
         }
 

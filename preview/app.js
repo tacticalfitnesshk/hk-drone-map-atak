@@ -440,12 +440,6 @@
     state.helipads = [];
     const doc = new DOMParser().parseFromString(kmlText, 'text/xml');
     const placemarks = Array.from(doc.getElementsByTagName('Placemark'));
-    const heliIcon = L.divIcon({
-      className: '',
-      html: '<div class="heli-icon">H</div>',
-      iconSize: [24, 24],
-      iconAnchor: [12, 12],
-    });
 
     placemarks.forEach((pm, idx) => {
       const nameEl = pm.getElementsByTagName('name')[0];
@@ -465,7 +459,7 @@
         }
       }
       if (Number.isNaN(lat) || Number.isNaN(lon)) return;
-      const pad = {
+      state.helipads.push({
         uid: `hkdm-heli-${sd.id || idx}`,
         name,
         localCode: sd.local_code || '',
@@ -473,10 +467,28 @@
         elevFt: sd.elevation_ft ? parseInt(sd.elevation_ft, 10) : null,
         lat,
         lon,
-      };
-      state.helipads.push(pad);
+      });
+    });
 
-      L.marker([lat, lon], { icon: heliIcon })
+    document.getElementById('helipad-count-text').textContent =
+      `${state.helipads.length} HK Helipads (Helipads.kml · zoom > 17)`;
+    refreshVisibleHelipads();
+  }
+
+  function refreshVisibleHelipads() {
+    helipadLayerGroup.clearLayers();
+    if (!document.getElementById('toggle-helipads').checked) return;
+    if (map.getZoom() <= 17) return;
+    const bounds = map.getBounds();
+    const heliIcon = L.divIcon({
+      className: '',
+      html: '<div class="heli-icon">H</div>',
+      iconSize: [24, 24],
+      iconAnchor: [12, 12],
+    });
+    for (const pad of state.helipads) {
+      if (!bounds.contains([pad.lat, pad.lon])) continue;
+      L.marker([pad.lat, pad.lon], { icon: heliIcon })
         .addTo(helipadLayerGroup)
         .on('click', () =>
           selectFeature({
@@ -485,17 +497,14 @@
             title: pad.localCode ? `${pad.localCode} — ${pad.name}` : pad.name,
             details:
               `Type: ${pad.type} · Elevation: ${pad.elevFt != null ? `${pad.elevFt} ft (${Math.round(pad.elevFt * 0.3048)} m)` : 'Unspecified'}\n` +
-              `Coords: ${lat.toFixed(5)}° N, ${lon.toFixed(5)}° E`,
-            lat,
-            lon,
-            zoom: 15,
+              `Coords: ${pad.lat.toFixed(5)}° N, ${pad.lon.toFixed(5)}° E`,
+            lat: pad.lat,
+            lon: pad.lon,
+            zoom: 18,
             geofenceable: false,
           })
         );
-    });
-
-    document.getElementById('helipad-count-text').textContent =
-      `${state.helipads.length} HK Helipads (Helipads.kml)`;
+    }
   }
 
   function renderPowerGrid(gridJson) {
@@ -809,8 +818,13 @@
     else map.removeLayer(rfzLayerGroup);
   });
   document.getElementById('toggle-helipads').addEventListener('change', (e) => {
-    if (e.target.checked) helipadLayerGroup.addTo(map);
-    else map.removeLayer(helipadLayerGroup);
+    if (e.target.checked) {
+      helipadLayerGroup.addTo(map);
+      refreshVisibleHelipads();
+    } else {
+      map.removeLayer(helipadLayerGroup);
+      helipadLayerGroup.clearLayers();
+    }
   });
   document.getElementById('toggle-power').addEventListener('change', (e) => {
     if (e.target.checked) {
@@ -988,6 +1002,7 @@
   map.on('moveend zoomend', () => {
     document.getElementById('hud-zoom').textContent = `Zoom ${map.getZoom()}`;
     refreshVisibleTowers();
+    refreshVisibleHelipads();
   });
 
   setInterval(() => {
