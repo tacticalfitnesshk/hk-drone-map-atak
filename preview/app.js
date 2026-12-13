@@ -190,9 +190,9 @@
           state.prohibBadgeMarker.setIcon(
             L.divIcon({
               className: '',
-              html: `<div class="prohib-icon ${armed ? 'armed' : ''}">PROHIBITION 2.5km${armed ? ' · GEOFENCED' : ''}</div>`,
-              iconSize: [140, 22],
-              iconAnchor: [70, 11],
+              html: `<div class="prohib-icon ${armed ? 'armed' : ''}">NO FLY</div>`,
+              iconSize: [34, 34],
+              iconAnchor: [17, 17],
             })
           );
         }
@@ -295,6 +295,9 @@
     gfBtn.classList.toggle('hidden', !item.geofenceable);
     refreshInspectorGeofenceButton();
 
+    const scrollEl = document.querySelector('.pane-scroll');
+    if (scrollEl) scrollEl.scrollTo({ top: 0, behavior: 'smooth' });
+
     if (zoom && item.lat != null && item.lon != null) {
       map.setView([item.lat, item.lon], item.zoom || 13, { animate: true });
     }
@@ -363,9 +366,9 @@
     state.prohibBadgeMarker = L.marker([PROHIBITION.lat, PROHIBITION.lon], {
       icon: L.divIcon({
         className: '',
-        html: '<div class="prohib-icon">PROHIBITION 2.5km</div>',
-        iconSize: [140, 22],
-        iconAnchor: [70, 11],
+        html: '<div class="prohib-icon">NO FLY</div>',
+        iconSize: [34, 34],
+        iconAnchor: [17, 17],
       }),
     })
       .addTo(rfzLayerGroup)
@@ -634,9 +637,9 @@
       L.marker(center, {
         icon: L.divIcon({
           className: '',
-          html: `<div class="pg-icon">${area.nameEn} · ${area.alt}</div>`,
-          iconSize: [140, 20],
-          iconAnchor: [70, 10],
+          html: '<div class="pg-icon">🪂</div>',
+          iconSize: [24, 24],
+          iconAnchor: [12, 12],
         }),
       })
         .addTo(paraglidingLayerGroup)

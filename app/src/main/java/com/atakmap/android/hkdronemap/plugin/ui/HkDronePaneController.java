@@ -9,6 +9,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -47,6 +48,7 @@ public final class HkDronePaneController {
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     private final View rootView;
+    private final ScrollView paneScroll;
 
     private final LinearLayout daylightBanner;
     private final View daylightDot;
@@ -98,6 +100,7 @@ public final class HkDronePaneController {
         this.geoFenceController = geoFenceController;
 
         this.rootView = PluginLayoutInflater.inflate(pluginContext, R.layout.main_layout, null);
+        this.paneScroll = rootView.findViewById(R.id.pane_scroll);
 
         daylightBanner = rootView.findViewById(R.id.daylight_banner);
         daylightDot = rootView.findViewById(R.id.daylight_dot);
@@ -308,9 +311,14 @@ public final class HkDronePaneController {
                 if (!z.effectiveDateTime.isEmpty()) {
                     sb.append("Effective: ").append(z.effectiveDateTime).append("\n");
                 }
-                if (!z.authority.isEmpty()) {
-                    sb.append("Authority: ").append(z.authority);
+                if (!z.description.isEmpty() && !z.description.equals(z.effectiveDateTime)) {
+                    sb.append("Details: ").append(z.description).append("\n");
                 }
+                if (!z.authority.isEmpty()) {
+                    sb.append("Authority: ").append(z.authority).append("\n");
+                }
+                boolean isArmed = geoFenceController != null && geoFenceController.isArmed(z.uid);
+                sb.append("Geofence: ").append(isArmed ? "ARMED (Entry Alert Active)" : "Not Armed");
                 inspectorDetails.setText(sb.toString().trim());
                 btnInspectorZoom.setText("Zoom");
             } else if (HkDroneMapController.KIND_HELIPAD.equals(kind)) {
@@ -376,6 +384,9 @@ public final class HkDronePaneController {
                 refreshInspectorGeofenceButtons();
             }
 
+            if (paneScroll != null) {
+                paneScroll.smoothScrollTo(0, 0);
+            }
             if (zoomToFeature) {
                 mapController.panTo(selectedLat, selectedLon, selectedZoomMpp);
             }

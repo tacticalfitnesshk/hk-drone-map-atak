@@ -21,6 +21,7 @@ import com.atakmap.android.maps.Marker;
 import com.atakmap.android.maps.Shape;
 import com.atakmap.android.overlay.DefaultMapGroupOverlay;
 import com.atakmap.android.util.ATAKUtilities;
+import com.atakmap.android.util.Circle;
 import com.atakmap.coremap.log.Log;
 import com.atakmap.coremap.maps.coords.GeoBounds;
 import com.atakmap.coremap.maps.coords.GeoPoint;
@@ -355,22 +356,26 @@ public final class HkDroneMapController {
                     circle.setStrokeWeight(isArmed ? 4.5 : 3.2);
                     circle.setMovable(false);
                     circle.setEditable(false);
+                    circle.setClickable(true);
+                    circle.setCenterPointVisible(false);
                     circle.setMetaBoolean("archive", false);
-                    circle.setMetaBoolean("labels_on", true);
+                    circle.removeMetaData("labels_on");
+                    circle.toggleMetaData("labels_on", false);
                     circle.setMetaString(META_KIND, KIND_RFZ);
                     circle.setMetaString(META_TARGET_UID, zone.uid);
                     rfzGroup.addItem(circle);
+                    suppressCircleLabelsAndBindClick(circle, KIND_RFZ, zone.uid);
                     rfzShapesByUid.put(zone.uid, circle);
                     geofenceableShapesByUid.put(zone.uid, circle);
 
                     Marker centerMarker = new Marker(
                             new GeoPoint(zone.center.lat, zone.center.lon),
                             zone.uid + "-label");
-                    centerMarker.setTitle("PROHIBITION AREA (2.5 km)");
+                    centerMarker.setTitle(zone.name);
                     centerMarker.setType("u-d-hkdm-prohib");
                     centerMarker.setMetaBoolean("adapt_marker_icon", false);
                     centerMarker.setIcon(iconFactory.getProhibitionCenterIcon(isArmed));
-                    centerMarker.setShowLabel(true);
+                    centerMarker.setShowLabel(false);
                     centerMarker.setClickable(true);
                     centerMarker.setMetaBoolean("ignoreMenu", true);
                     centerMarker.setMetaBoolean("nevercot", true);
@@ -400,11 +405,13 @@ public final class HkDroneMapController {
                     shape.setStrokeWeight(isArmed ? 3.5 : 1.8);
                     shape.setMovable(false);
                     shape.setEditable(false);
+                    shape.setClickable(true);
                     shape.setMetaBoolean("archive", false);
-                    shape.setMetaBoolean("labels_on", false);
+                    shape.setMetaBoolean("ignoreMenu", true);
                     shape.setMetaString(META_KIND, KIND_RFZ);
                     shape.setMetaString(META_TARGET_UID, zone.uid);
                     rfzGroup.addItem(shape);
+                    suppressShapeLabels(shape);
                     rfzShapesByUid.put(zone.uid, shape);
                     geofenceableShapesByUid.put(zone.uid, shape);
                 } catch (Exception e) {
@@ -475,11 +482,13 @@ public final class HkDroneMapController {
                 poly.setStrokeWeight(strokeWidth);
                 poly.setMovable(false);
                 poly.setEditable(false);
+                poly.setClickable(true);
                 poly.setMetaBoolean("archive", false);
-                poly.setMetaBoolean("labels_on", false);
+                poly.setMetaBoolean("ignoreMenu", true);
                 poly.setMetaString(META_KIND, KIND_POWER_LINE);
                 poly.setMetaString(META_TARGET_UID, line.uid);
                 powerLineGroup.addItem(poly);
+                suppressShapeLabels(poly);
             } catch (Exception e) {
                 Log.w(TAG, "Error rendering power line " + line.uid + ": " + e.getMessage());
             }
@@ -557,11 +566,13 @@ public final class HkDroneMapController {
                 shape.setStrokeWeight(isArmed ? 3.5 : 2.4);
                 shape.setMovable(false);
                 shape.setEditable(false);
+                shape.setClickable(true);
                 shape.setMetaBoolean("archive", false);
-                shape.setMetaBoolean("labels_on", false);
+                shape.setMetaBoolean("ignoreMenu", true);
                 shape.setMetaString(META_KIND, KIND_PARAGLIDING);
                 shape.setMetaString(META_TARGET_UID, area.uid);
                 paraglidingGroup.addItem(shape);
+                suppressShapeLabels(shape);
                 geofenceableShapesByUid.put(area.uid, shape);
 
                 Marker badge = new Marker(
@@ -571,7 +582,7 @@ public final class HkDroneMapController {
                 badge.setType("u-d-hkdm-paragliding");
                 badge.setMetaBoolean("adapt_marker_icon", false);
                 badge.setIcon(iconFactory.getParaglidingBadgeIcon(area.operatingAltitude, isArmed));
-                badge.setShowLabel(true);
+                badge.setShowLabel(false);
                 badge.setClickable(true);
                 badge.setMetaBoolean("ignoreMenu", true);
                 badge.setMetaBoolean("nevercot", true);
@@ -597,6 +608,9 @@ public final class HkDroneMapController {
                 shape.setStrokeColor(isArmed ? 0xFFFACC15 : 0xFFFF1744);
                 shape.setFillColor(isArmed ? 0x66DC2626 : 0x4AD50000);
                 shape.setStrokeWeight(isArmed ? 4.5 : 3.2);
+                if (shape instanceof DrawingCircle) {
+                    suppressCircleLabelsAndBindClick((DrawingCircle) shape, KIND_RFZ, uid);
+                }
                 if (prohibitionCenterMarker != null) {
                     prohibitionCenterMarker.setIcon(iconFactory.getProhibitionCenterIcon(isArmed));
                 }
@@ -604,11 +618,60 @@ public final class HkDroneMapController {
                 shape.setStrokeColor(isArmed ? 0xFFFACC15 : 0xFF00E5FF);
                 shape.setFillColor(isArmed ? 0x4DF97316 : 0x3800BCD4);
                 shape.setStrokeWeight(isArmed ? 3.5 : 2.4);
+                if (shape instanceof DrawingShape) suppressShapeLabels((DrawingShape) shape);
             } else {
                 shape.setStrokeColor(isArmed ? 0xFFFACC15 : 0xFFE53935);
                 shape.setFillColor(isArmed ? 0x55F97316 : 0x38E53935);
                 shape.setStrokeWeight(isArmed ? 3.5 : 1.8);
+                if (shape instanceof DrawingShape) suppressShapeLabels((DrawingShape) shape);
             }
+        }
+    }
+
+    /**
+     * Suppresses all map labels and auto-generated center dot markers on a DrawingShape.
+     * Note: ATAK's Polyline checks hasMetaValue("labels_on"), so the key must be removed.
+     */
+    private static void suppressShapeLabels(DrawingShape shape) {
+        if (shape == null) return;
+        shape.removeMetaData("labels_on");
+        shape.toggleMetaData("labels_on", false);
+        shape.setLineLabel("");
+        Marker sm = shape.getShapeMarker();
+        if (sm != null) {
+            sm.setShowLabel(false);
+            sm.setVisible(false);
+            sm.setClickable(false);
+        }
+    }
+
+    /**
+     * Suppresses ring distance labels & center dot on a DrawingCircle and binds ring taps
+     * to our side-pane Feature Inspector.
+     */
+    private static void suppressCircleLabelsAndBindClick(DrawingCircle circle, String kind, String uid) {
+        if (circle == null) return;
+        circle.setCenterPointVisible(false);
+        circle.removeMetaData("labels_on");
+        circle.toggleMetaData("labels_on", false);
+        circle.setMetaBoolean("ignoreMenu", true);
+        Marker cm = circle.getCenterMarker();
+        if (cm != null) {
+            cm.setShowLabel(false);
+            cm.setVisible(false);
+        }
+        Marker rm = circle.getRadiusMarker();
+        if (rm != null) {
+            rm.setShowLabel(false);
+            rm.setVisible(false);
+        }
+        for (Circle ring : circle.getRings()) {
+            ring.showLabel(false);
+            ring.removeMetaData("labels_on");
+            ring.setClickable(true);
+            ring.setMetaBoolean("ignoreMenu", true);
+            ring.setMetaString(META_KIND, kind);
+            ring.setMetaString(META_TARGET_UID, uid);
         }
     }
 

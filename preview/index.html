@@ -76,6 +76,21 @@
       </section>
 
       <div class="pane-scroll">
+        <!-- Selected Feature Details Card (top of side pane, populated when clicking any map marker/area) -->
+        <section class="card" id="inspector-card">
+          <div id="inspector-category" class="section-label accent">SELECTED ITEM DETAILS</div>
+          <div id="inspector-title" class="inspector-title">
+            Click any marker or area on the map
+          </div>
+          <div id="inspector-details" class="inspector-details">
+            Map labels are hidden for a clean view. Click any RFZ, Prohibition Area, Helipad, Power Line, Tower, or Paragliding Area to inspect full details here.
+          </div>
+          <div class="inspector-actions">
+            <button id="btn-inspector-zoom" class="btn neutral">Prohibition 2.5km</button>
+            <button id="btn-inspector-geofence" class="btn primary hidden">Make Geofence</button>
+          </div>
+        </section>
+
         <!-- 2. Sync Status Bar -->
         <section class="card sync-card">
           <div class="sync-info">
@@ -161,21 +176,6 @@
             <button id="btn-test-breach" class="btn danger">
               Test Breach Alert
             </button>
-          </div>
-        </section>
-
-        <!-- 5. Feature Inspector Card -->
-        <section class="card">
-          <div id="inspector-category" class="section-label accent">FEATURE INSPECTOR</div>
-          <div id="inspector-title" class="inspector-title">
-            Click any RFZ, Prohibition Area, Helipad, Power Line, Tower, or Paragliding Area
-          </div>
-          <div id="inspector-details" class="inspector-details">
-            Quick-jump: click "Prohibition 2.5km" below to inspect and arm 22.3133° N, 114.0433° E (radius 2.5 km).
-          </div>
-          <div class="inspector-actions">
-            <button id="btn-inspector-zoom" class="btn neutral">Prohibition 2.5km</button>
-            <button id="btn-inspector-geofence" class="btn primary hidden">Make Geofence</button>
           </div>
         </section>
 

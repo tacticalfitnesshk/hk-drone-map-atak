@@ -69,6 +69,7 @@
 
     <!-- Scrollable Control Body -->
     <ScrollView
+        android:id="@+id/pane_scroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginTop="8dp"
@@ -79,6 +80,92 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical">
+
+            <!-- Selected Feature Details Card (appears prominently at top when any marker/area is tapped) -->
+            <LinearLayout
+                android:id="@+id/inspector_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="10dp">
+
+                <TextView
+                    android:id="@+id/inspector_category"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="SELECTED ITEM DETAILS"
+                    android:textColor="@color/hkdm_accent"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/inspector_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="Tap any marker or area on the map"
+                    android:textColor="@color/hkdm_text_primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/inspector_details"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Map labels are hidden for a clean view. Tap any RFZ, Prohibition Area, Helipad, Power Cable, Tower, or Paragliding Area to inspect full details here."
+                    android:textColor="@color/hkdm_text_secondary"
+                    android:textSize="11sp" />
+
+                <LinearLayout
+                    android:id="@+id/inspector_actions_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btn_inspector_zoom"
+                        android:layout_width="0dp"
+                        android:layout_height="32dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_btn_neutral"
+                        android:text="Prohibition 2.5km"
+                        android:textAllCaps="false"
+                        android:textColor="@color/hkdm_text_primary"
+                        android:textSize="11sp" />
+
+                    <Button
+                        android:id="@+id/btn_inspector_geofence"
+                        android:layout_width="0dp"
+                        android:layout_height="32dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_btn_primary"
+                        android:text="Make Geofence"
+                        android:textAllCaps="false"
+                        android:textColor="@color/hkdm_text_primary"
+                        android:textSize="11sp"
+                        android:visibility="gone" />
+
+                    <Button
+                        android:id="@+id/btn_inspector_atak_edit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="32dp"
+                        android:background="@drawable/bg_btn_neutral"
+                        android:minWidth="0dp"
+                        android:paddingLeft="8dp"
+                        android:paddingRight="8dp"
+                        android:text="Edit"
+                        android:textAllCaps="false"
+                        android:textColor="@color/hkdm_text_primary"
+                        android:textSize="11sp"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </LinearLayout>
 
             <!-- 2. Sync Status + Refresh / HK Overview Bar -->
             <LinearLayout
@@ -453,92 +540,6 @@
                         android:textAllCaps="false"
                         android:textColor="@color/hkdm_text_secondary"
                         android:textSize="11sp" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- 5. Selected Feature Inspector Card -->
-            <LinearLayout
-                android:id="@+id/inspector_card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/bg_card"
-                android:orientation="vertical"
-                android:padding="10dp">
-
-                <TextView
-                    android:id="@+id/inspector_category"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="FEATURE INSPECTOR"
-                    android:textColor="@color/hkdm_accent"
-                    android:textSize="10sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/inspector_title"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="Tap any RFZ, Prohibition Area, Helipad, Power Line, or Paragliding Area on the map"
-                    android:textColor="@color/hkdm_text_primary"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/inspector_details"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="Quick-jump: tap 'Prohibition 2.5km' below to inspect and geofence 22.3133° N, 114.0433° E."
-                    android:textColor="@color/hkdm_text_secondary"
-                    android:textSize="11sp" />
-
-                <LinearLayout
-                    android:id="@+id/inspector_actions_row"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal">
-
-                    <Button
-                        android:id="@+id/btn_inspector_zoom"
-                        android:layout_width="0dp"
-                        android:layout_height="32dp"
-                        android:layout_marginEnd="6dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_btn_neutral"
-                        android:text="Prohibition 2.5km"
-                        android:textAllCaps="false"
-                        android:textColor="@color/hkdm_text_primary"
-                        android:textSize="11sp" />
-
-                    <Button
-                        android:id="@+id/btn_inspector_geofence"
-                        android:layout_width="0dp"
-                        android:layout_height="32dp"
-                        android:layout_marginEnd="6dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_btn_primary"
-                        android:text="Make Geofence"
-                        android:textAllCaps="false"
-                        android:textColor="@color/hkdm_text_primary"
-                        android:textSize="11sp"
-                        android:visibility="gone" />
-
-                    <Button
-                        android:id="@+id/btn_inspector_atak_edit"
-                        android:layout_width="wrap_content"
-                        android:layout_height="32dp"
-                        android:background="@drawable/bg_btn_neutral"
-                        android:minWidth="0dp"
-                        android:paddingLeft="8dp"
-                        android:paddingRight="8dp"
-                        android:text="Edit"
-                        android:textAllCaps="false"
-                        android:textColor="@color/hkdm_text_primary"
-                        android:textSize="11sp"
-                        android:visibility="gone" />
                 </LinearLayout>
             </LinearLayout>
 
