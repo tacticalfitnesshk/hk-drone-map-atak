@@ -189,7 +189,8 @@ public class HkDroneParsersAndDaylightTest {
                 + "]}";
 
         List<AdsbAircraft> list = AdsbParser.parse(sample);
-        assertEquals(3, list.size());
+        // Grounded aircraft (CPA101, alt_baro="ground") must be excluded
+        assertEquals(2, list.size());
 
         AdsbAircraft jet = list.get(0);
         assertEquals("CCA8352", jet.callsign);
@@ -208,12 +209,6 @@ public class HkDroneParsersAndDaylightTest {
         assertEquals(AdsbAircraft.GfsAirframeType.HELICOPTER, heli.getGfsAirframeType());
         assertTrue(heli.isLowAltitude());
         assertEquals("-128 fpm", heli.getVerticalRateText());
-
-        AdsbAircraft ground = list.get(2);
-        assertTrue(ground.onGround);
-        assertFalse(ground.isGfs());
-        assertFalse(ground.isLowAltitude());
-        assertEquals("ON GROUND", ground.getAltitudeText());
     }
 
     @Test

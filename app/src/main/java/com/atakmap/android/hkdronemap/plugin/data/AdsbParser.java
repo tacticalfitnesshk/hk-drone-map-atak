@@ -68,6 +68,11 @@ public final class AdsbParser {
                     } catch (NumberFormatException ignored) {}
                 }
             }
+            if (!onGround && "ground".equalsIgnoreCase(optCleanString(obj, "alt_geom"))) {
+                onGround = true;
+            }
+            // Do not display grounded aircraft on the drone map
+            if (onGround) continue;
 
             double gs = obj.optDouble("gs", Double.NaN);
             double track = obj.optDouble("track", Double.NaN);

@@ -717,6 +717,7 @@ public final class HkDroneMapController {
 
         if (currentAdsbSnapshot == null) return;
         for (AdsbAircraft ac : currentAdsbSnapshot.aircraft) {
+            if (ac.onGround) continue;
             Marker m = new Marker(new GeoPoint(ac.lat, ac.lon, ac.getAltitudeMeters()), ac.uid);
             m.setTitle(ac.getDisplayLabel());
             m.setType(ac.isGfs() ? "u-d-hkdm-adsb-gfs" : "u-d-hkdm-adsb");
