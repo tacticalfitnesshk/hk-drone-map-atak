@@ -187,9 +187,9 @@ public final class DroneIconFactory {
     /**
      * Hardware-rotated North-pointing (0 deg = up) ADS-B aircraft or helicopter icon.
      * Color-coded by altitude risk for drone operators:
-     *   - Low-altitude airborne (<= 3,000 ft): Amber/Orange (#F97316)
-     *   - Normal airborne (> 3,000 ft):        Lime-Green (#A3E635)
-     *   - On Ground:                           Slate Gray (#94A3B8)
+     *   - Low or unknown airborne altitude (<= 3,000 ft / Unknown): Amber/Orange (#F97316)
+     *   - Normal airborne (> 3,000 ft):                             Lime-Green (#A3E635)
+     *   - On Ground:                                                Slate Gray (#94A3B8)
      */
     public Icon getAdsbAircraftIcon(boolean helicopter, boolean lowAltitude, boolean onGround) {
         String key = "adsb-" + (helicopter ? "h" : "p") + "-" + (onGround ? "g" : (lowAltitude ? "lo" : "hi"));

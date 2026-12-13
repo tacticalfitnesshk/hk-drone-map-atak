@@ -249,10 +249,11 @@ public final class AdsbAircraft {
     }
 
     /**
-     * Low-altitude airborne traffic (<= 3,000 ft MSL) represents the highest conflict risk for SUA.
+     * Low-altitude (<= 3,000 ft MSL) or unknown-altitude airborne traffic represents
+     * elevated conflict risk for SUA and renders in caution orange.
      */
     public boolean isLowAltitude() {
-        return !onGround && altitudeFt != Integer.MIN_VALUE && altitudeFt <= 3000;
+        return !onGround && (altitudeFt == Integer.MIN_VALUE || altitudeFt <= 3000);
     }
 
     public double getAltitudeMeters() {

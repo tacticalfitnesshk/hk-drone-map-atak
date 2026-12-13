@@ -795,7 +795,7 @@
         if (a.lat == null || a.lon == null || !a.hex) return;
         const onGround = String(a.alt_baro).toLowerCase() === 'ground';
         const altFt = onGround ? 0 : (typeof a.alt_baro === 'number' ? Math.round(a.alt_baro) : (typeof a.alt_geom === 'number' ? Math.round(a.alt_geom) : null));
-        const isLow = !onGround && altFt != null && altFt <= 3000;
+        const isLow = !onGround && (altFt == null || altFt <= 3000);
         if (isLow) lowCount++;
         const tCode = (a.t || '').toUpperCase();
         const cat = (a.category || '').toUpperCase();

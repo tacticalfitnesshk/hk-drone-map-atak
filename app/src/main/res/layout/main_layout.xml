@@ -506,7 +506,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="8dp"
-                        android:text="≤3000ft"
+                        android:text="≤3000ft/Unk"
                         android:textColor="@color/hkdm_text_secondary"
                         android:textSize="9sp" />
 

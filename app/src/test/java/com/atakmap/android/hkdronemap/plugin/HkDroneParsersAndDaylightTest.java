@@ -227,11 +227,13 @@ public class HkDroneParsersAndDaylightTest {
                 // GFS Airbus H175 detected by Mode-S hex 789208 (B-LVD)
                 + "{\"hex\":\"789208\",\"flight\":\"BLVD    \",\"alt_baro\":900,\"lat\":22.28,\"lon\":114.18},"
                 // Civilian helicopter (non-GFS Sky Shuttle AW139)
-                + "{\"hex\":\"780555\",\"flight\":\"EMU01   \",\"r\":\"B-MHJ\",\"t\":\"A139\",\"alt_baro\":1500,\"category\":\"A7\",\"lat\":22.29,\"lon\":114.15}"
+                + "{\"hex\":\"780555\",\"flight\":\"EMU01   \",\"r\":\"B-MHJ\",\"t\":\"A139\",\"alt_baro\":1500,\"category\":\"A7\",\"lat\":22.29,\"lon\":114.15},"
+                // Airborne aircraft with unknown altitude -> treated as caution orange (isLowAltitude == true)
+                + "{\"hex\":\"780999\",\"flight\":\"UNK99   \",\"lat\":22.32,\"lon\":114.12}"
                 + "]}";
 
         List<AdsbAircraft> list = AdsbParser.parse(sample);
-        assertEquals(4, list.size());
+        assertEquals(5, list.size());
 
         AdsbAircraft gfsJet = list.get(0);
         assertTrue(gfsJet.isGfs());
@@ -255,5 +257,11 @@ public class HkDroneParsersAndDaylightTest {
         assertEquals(AdsbAircraft.GfsAirframeType.NONE, civilHeli.getGfsAirframeType());
         assertTrue(civilHeli.isHelicopter());
         assertTrue(civilHeli.isLowAltitude());
+
+        AdsbAircraft unknownAlt = list.get(4);
+        assertFalse(unknownAlt.onGround);
+        assertEquals("Unknown", unknownAlt.getAltitudeText());
+        assertTrue("Unknown-altitude airborne aircraft should be treated as caution orange",
+                unknownAlt.isLowAltitude());
     }
 }
