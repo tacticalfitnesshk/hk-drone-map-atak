@@ -67,6 +67,17 @@
     adsbSource: 'airplanes.live',
     adsbTimer: null,
     adsbApiKey: localStorage.getItem('hkdm_airplanes_live_key') || '',
+    mapVisible: true,
+    layers: {
+      rfz: true,
+      helipads: true,
+      power: true,
+      paragliding: true,
+      adsb: true,
+    },
+    rfzDate: '',
+    rfzSource: 'seed',
+    pgSource: 'seed',
     srs: { date: '', riseMin: 6 * 60 + 54, setMin: 17 * 60 + 41, source: 'fallback' },
     simMinutes: null, // null => live HKT
     armedUids: new Set(),
@@ -225,8 +236,9 @@
     } else {
       state.armedUids.add(uid);
       if (uid === PROHIBITION.uid || uid.startsWith('hkdm-rfz-')) {
-        document.getElementById('toggle-rfz').checked = true;
-        if (!map.hasLayer(rfzLayerGroup)) rfzLayerGroup.addTo(map);
+        state.mapVisible = true;
+        state.layers.rfz = true;
+        syncLayerVisibility();
       }
     }
     applyGeofenceStyles();
@@ -408,8 +420,9 @@
       state.layerByUid.set(uid, poly);
     });
 
-    document.getElementById('rfz-count-text').textContent =
-      `${features.length} CAD RFZs + 2.5km Prohibition (22.3133°N, 114.0433°E)`;
+    state.rfzDate = rfzPayload.date || '';
+    state.rfzSource = rfzPayload.source || 'seed';
+    updateLayersSummary();
     applyGeofenceStyles();
   }
 
@@ -448,14 +461,13 @@
       });
     });
 
-    document.getElementById('helipad-count-text').textContent =
-      `${state.helipads.length} HK Helipads (Helipads.kml · zoom > 14)`;
+    updateLayersSummary();
     refreshVisibleHelipads();
   }
 
   function refreshVisibleHelipads() {
     helipadLayerGroup.clearLayers();
-    if (!document.getElementById('toggle-helipads').checked) return;
+    if (!state.mapVisible || !state.layers.helipads) return;
     if (map.getZoom() <= 14) return;
     const bounds = map.getBounds();
     const heliIcon = L.divIcon({
@@ -522,15 +534,14 @@
         );
     });
 
-    document.getElementById('power-count-text').textContent =
-      `${state.powerLines.length} cables · ${state.powerTowers.length} towers (zoom > 17)`;
+    updateLayersSummary();
     refreshVisibleTowers();
   }
 
   function refreshVisibleTowers() {
     powerTowerGroup.clearLayers();
     const hudTowers = document.getElementById('hud-towers');
-    const powerOn = document.getElementById('toggle-power').checked;
+    const powerOn = state.mapVisible && state.layers.power;
     if (!powerOn) {
       if (map.hasLayer(powerLineGroup)) map.removeLayer(powerLineGroup);
       if (map.hasLayer(powerTowerGroup)) map.removeLayer(powerTowerGroup);
@@ -651,8 +662,8 @@
       state.layerByUid.set(uid, poly);
     });
 
-    document.getElementById('paragliding-count-text').textContent =
-      `${state.paraglidingAreas.length} CAD Paragliding Areas (${pgJson.source === 'live' ? 'Live WFS' : 'Seed'})`;
+    state.pgSource = pgJson.source || 'seed';
+    updateLayersSummary();
     applyGeofenceStyles();
   }
 
@@ -767,8 +778,19 @@
     </div>`;
   }
 
+  function updateLayersSummary() {
+    const cadCount = Math.max(0, state.rfzZones.length - 1);
+    const el = document.getElementById('layers-summary-text');
+    if (el) {
+      el.textContent =
+        `${cadCount} RFZ + 2.5km · ${state.helipads.length} Helipads (>z14) · ` +
+        `${state.powerLines.length} Cables / ${state.powerTowers.length} Towers (>z17) · ` +
+        `${state.paraglidingAreas.length} PG (${state.pgSource === 'live' ? 'Live' : 'Seed'})`;
+    }
+  }
+
   async function refreshAdsb() {
-    if (!document.getElementById('toggle-adsb').checked) return;
+    if (!state.mapVisible || !state.layers.adsb) return;
     try {
       const headers = state.adsbApiKey ? { 'X-API-Key': state.adsbApiKey } : {};
       const resp = await fetch('/api/adsb', { headers }).then((r) => r.json());
@@ -917,88 +939,112 @@
     renderParagliding(pgResp);
 
     const now = hktNowParts();
-    syncEl.textContent =
-      `RFZ ${rfzResp.date || today} (${rfzResp.source === 'live' ? 'Live' : 'Seed'}) · Synced ${fmtMin(now.minutes)} HKT`;
+    const refreshBtn = document.getElementById('btn-refresh');
+    refreshBtn.disabled = false;
+    refreshBtn.textContent = '↻ Refresh';
+    syncEl.textContent = `${fmtMin(now.minutes)} HKT (${rfzResp.source === 'live' ? 'Live' : 'Seed'})`;
+    document.getElementById('sync-sub-text').textContent =
+      `CAD RFZ ${rfzResp.date || today} · HKO · ADS-B`;
   }
 
-  // --- Wire UI Controls ---
-  const layerToggleIds = ['toggle-rfz', 'toggle-helipads', 'toggle-power', 'toggle-paragliding', 'toggle-adsb'];
-  const toggleAllLayers = document.getElementById('toggle-all-layers');
-  let syncingAllLayers = false;
+  // --- Wire UI Controls (HK Weather style chip panel) ---
+  const btnToggleMap = document.getElementById('btn-toggle-map');
+  const btnLayerRfz = document.getElementById('btn-layer-rfz');
+  const btnLayerHelipads = document.getElementById('btn-layer-helipads');
+  const btnLayerPower = document.getElementById('btn-layer-power');
+  const btnLayerParagliding = document.getElementById('btn-layer-paragliding');
+  const btnLayerAdsb = document.getElementById('btn-layer-adsb');
 
-  function syncAllLayersCheckbox() {
-    if (syncingAllLayers) return;
-    toggleAllLayers.checked = layerToggleIds.some((id) => document.getElementById(id).checked);
-  }
+  function syncLayerVisibility() {
+    const mapOn = state.mapVisible;
+    btnToggleMap.textContent = mapOn ? 'Map: ON' : 'Map: OFF';
+    btnToggleMap.classList.toggle('active', mapOn);
 
-  toggleAllLayers.addEventListener('change', (e) => {
-    const checked = e.target.checked;
-    syncingAllLayers = true;
-    try {
-      layerToggleIds.forEach((id) => {
-        const el = document.getElementById(id);
-        if (el.checked !== checked) {
-          el.checked = checked;
-          el.dispatchEvent(new Event('change'));
-        }
-      });
-    } finally {
-      syncingAllLayers = false;
+    btnLayerRfz.classList.toggle('active', mapOn && state.layers.rfz);
+    btnLayerHelipads.classList.toggle('active', mapOn && state.layers.helipads);
+    btnLayerPower.classList.toggle('active', mapOn && state.layers.power);
+    btnLayerParagliding.classList.toggle('active', mapOn && state.layers.paragliding);
+    btnLayerAdsb.classList.toggle('active', mapOn && state.layers.adsb);
+
+    if (mapOn && state.layers.rfz) {
+      if (!map.hasLayer(rfzLayerGroup)) rfzLayerGroup.addTo(map);
+    } else if (map.hasLayer(rfzLayerGroup)) {
+      map.removeLayer(rfzLayerGroup);
     }
-  });
 
-  document.getElementById('toggle-rfz').addEventListener('change', (e) => {
-    if (e.target.checked) rfzLayerGroup.addTo(map);
-    else map.removeLayer(rfzLayerGroup);
-    syncAllLayersCheckbox();
-  });
-  document.getElementById('toggle-helipads').addEventListener('change', (e) => {
-    if (e.target.checked) {
-      helipadLayerGroup.addTo(map);
+    if (mapOn && state.layers.helipads) {
+      if (!map.hasLayer(helipadLayerGroup)) helipadLayerGroup.addTo(map);
       refreshVisibleHelipads();
     } else {
-      map.removeLayer(helipadLayerGroup);
+      if (map.hasLayer(helipadLayerGroup)) map.removeLayer(helipadLayerGroup);
       helipadLayerGroup.clearLayers();
     }
-    syncAllLayersCheckbox();
-  });
-  document.getElementById('toggle-power').addEventListener('change', () => {
+
     refreshVisibleTowers();
-    syncAllLayersCheckbox();
+
+    if (mapOn && state.layers.paragliding) {
+      if (!map.hasLayer(paraglidingLayerGroup)) paraglidingLayerGroup.addTo(map);
+    } else if (map.hasLayer(paraglidingLayerGroup)) {
+      map.removeLayer(paraglidingLayerGroup);
+    }
+
+    const adsbOn = mapOn && state.layers.adsb;
+    document.getElementById('adsb-key-row').classList.toggle('hidden', !adsbOn);
+    if (adsbOn) {
+      if (!map.hasLayer(adsbLayerGroup)) adsbLayerGroup.addTo(map);
+      if (!state.adsbTimer) {
+        document.getElementById('adsb-count-text').textContent = 'Fetching live ADS-B (30 nm HK)...';
+        refreshAdsb();
+        state.adsbTimer = setInterval(refreshAdsb, 10000);
+      }
+    } else {
+      if (map.hasLayer(adsbLayerGroup)) map.removeLayer(adsbLayerGroup);
+      adsbLayerGroup.clearLayers();
+      if (state.adsbTimer) {
+        clearInterval(state.adsbTimer);
+        state.adsbTimer = null;
+      }
+      document.getElementById('adsb-count-text').textContent = mapOn
+        ? 'ADS-B OFF · airplanes.live API (30 nm · 10s)'
+        : 'Map overlay OFF · tap Map: ON to show layers';
+    }
+  }
+
+  btnToggleMap.addEventListener('click', () => {
+    const next = !state.mapVisible;
+    if (next && !Object.values(state.layers).some(Boolean)) {
+      Object.keys(state.layers).forEach((k) => { state.layers[k] = true; });
+    }
+    state.mapVisible = next;
+    syncLayerVisibility();
   });
-  document.getElementById('toggle-paragliding').addEventListener('change', (e) => {
-    if (e.target.checked) paraglidingLayerGroup.addTo(map);
-    else map.removeLayer(paraglidingLayerGroup);
-    syncAllLayersCheckbox();
-  });
+
+  function toggleSingleLayer(key) {
+    const next = !state.layers[key];
+    if (next && !state.mapVisible) state.mapVisible = true;
+    state.layers[key] = next;
+    syncLayerVisibility();
+  }
+
+  btnLayerRfz.addEventListener('click', () => toggleSingleLayer('rfz'));
+  btnLayerHelipads.addEventListener('click', () => toggleSingleLayer('helipads'));
+  btnLayerPower.addEventListener('click', () => toggleSingleLayer('power'));
+  btnLayerParagliding.addEventListener('click', () => toggleSingleLayer('paragliding'));
+  btnLayerAdsb.addEventListener('click', () => toggleSingleLayer('adsb'));
 
   const adsbKeyInput = document.getElementById('adsb-api-key-input');
   adsbKeyInput.value = state.adsbApiKey;
-  document.getElementById('toggle-adsb').addEventListener('change', (e) => {
-    document.getElementById('adsb-key-row').classList.toggle('hidden', !e.target.checked);
-    if (e.target.checked) {
-      adsbLayerGroup.addTo(map);
-      document.getElementById('adsb-count-text').textContent = 'Fetching live ADS-B (30 nm HK)...';
-      refreshAdsb();
-      if (state.adsbTimer) clearInterval(state.adsbTimer);
-      state.adsbTimer = setInterval(refreshAdsb, 10000);
-    } else {
-      map.removeLayer(adsbLayerGroup);
-      adsbLayerGroup.clearLayers();
-      if (state.adsbTimer) { clearInterval(state.adsbTimer); state.adsbTimer = null; }
-      document.getElementById('adsb-count-text').textContent = 'airplanes.live API · 30 nm radius · 10s refresh';
-    }
-    syncAllLayersCheckbox();
-  });
   document.getElementById('btn-save-adsb-key').addEventListener('click', () => {
     state.adsbApiKey = adsbKeyInput.value.trim();
     localStorage.setItem('hkdm_airplanes_live_key', state.adsbApiKey);
-    if (document.getElementById('toggle-adsb').checked) refreshAdsb();
+    if (state.mapVisible && state.layers.adsb) refreshAdsb();
   });
 
-  document.getElementById('btn-refresh').addEventListener('click', () => {
+  document.getElementById('btn-refresh').addEventListener('click', (e) => {
+    e.target.disabled = true;
+    e.target.textContent = 'Syncing...';
     loadAllData(true);
-    if (document.getElementById('toggle-adsb').checked) refreshAdsb();
+    if (state.mapVisible && state.layers.adsb) refreshAdsb();
   });
 
   const toggleArmAll = document.getElementById('toggle-arm-all');
@@ -1007,8 +1053,9 @@
   toggleArmAll.addEventListener('change', (e) => {
     if (e.target.checked) {
       toggleArmNearby.checked = false;
-      document.getElementById('toggle-rfz').checked = true;
-      if (!map.hasLayer(rfzLayerGroup)) rfzLayerGroup.addTo(map);
+      state.mapVisible = true;
+      state.layers.rfz = true;
+      syncLayerVisibility();
       state.rfzZones.forEach((z) => state.armedUids.add(z.uid));
     } else if (!toggleArmNearby.checked) {
       state.armedUids.clear();
@@ -1019,8 +1066,9 @@
   toggleArmNearby.addEventListener('change', (e) => {
     if (e.target.checked) {
       toggleArmAll.checked = false;
-      document.getElementById('toggle-rfz').checked = true;
-      if (!map.hasLayer(rfzLayerGroup)) rfzLayerGroup.addTo(map);
+      state.mapVisible = true;
+      state.layers.rfz = true;
+      syncLayerVisibility();
       state.armedUids.clear();
       const ref = state.droneMarker ? state.droneMarker.getLatLng() : map.getCenter();
       state.rfzZones.forEach((z) => {
@@ -1053,8 +1101,9 @@
   });
 
   document.getElementById('btn-test-breach').addEventListener('click', () => {
-    document.getElementById('toggle-rfz').checked = true;
-    if (!map.hasLayer(rfzLayerGroup)) rfzLayerGroup.addTo(map);
+    state.mapVisible = true;
+    state.layers.rfz = true;
+    syncLayerVisibility();
     state.armedUids.add(PROHIBITION.uid);
     if (!state.droneMarker) {
       state.droneMarker = L.marker([PROHIBITION.lat + 0.004, PROHIBITION.lon + 0.004], {
@@ -1072,8 +1121,9 @@
 
   document.getElementById('btn-inspector-zoom').addEventListener('click', () => {
     if (!state.selected) {
-      document.getElementById('toggle-rfz').checked = true;
-      if (!map.hasLayer(rfzLayerGroup)) rfzLayerGroup.addTo(map);
+      state.mapVisible = true;
+      state.layers.rfz = true;
+      syncLayerVisibility();
       selectFeature(
         {
           uid: PROHIBITION.uid,
@@ -1141,8 +1191,5 @@
   }, 30000);
 
   loadAllData(false);
-  if (document.getElementById('toggle-adsb').checked) {
-    refreshAdsb();
-    state.adsbTimer = setInterval(refreshAdsb, 10000);
-  }
+  syncLayerVisibility();
 })();

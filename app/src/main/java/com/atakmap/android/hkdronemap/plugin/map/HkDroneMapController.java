@@ -87,6 +87,7 @@ public final class HkDroneMapController {
 
     private DroneMapSnapshot currentSnapshot;
     private AdsbSnapshot currentAdsbSnapshot;
+    private boolean mapVisible = true;
     private boolean showRfz = true;
     private boolean showHelipads = true;
     private boolean showPowerGrid = true;
@@ -178,6 +179,32 @@ public final class HkDroneMapController {
         });
     }
 
+    public boolean isMapVisible() { return mapVisible; }
+
+    public void setMapVisible(boolean visible) {
+        this.mapVisible = visible;
+        mainHandler.post(() -> {
+            if (disposed) return;
+            rootGroup.setVisible(visible);
+            if (visible) {
+                rfzGroup.setVisible(showRfz);
+                helipadGroup.setVisible(showHelipads);
+                paraglidingGroup.setVisible(showParagliding);
+                adsbGroup.setVisible(showAdsb);
+                if (showHelipads && currentSnapshot != null) rebuildHelipadsLayer();
+                if (showPowerGrid && currentSnapshot != null) updatePowerGridVisibilityForZoom();
+                if (showAdsb) rebuildAdsbLayer();
+            } else {
+                rfzGroup.setVisible(false);
+                helipadGroup.setVisible(false);
+                powerLineGroup.setVisible(false);
+                powerTowerGroup.setVisible(false);
+                paraglidingGroup.setVisible(false);
+                adsbGroup.setVisible(false);
+            }
+        });
+    }
+
     public boolean isShowRfz() { return showRfz; }
     public boolean isShowHelipads() { return showHelipads; }
     public boolean isShowPowerGrid() { return showPowerGrid; }
@@ -196,8 +223,9 @@ public final class HkDroneMapController {
         this.showAdsb = visible;
         mainHandler.post(() -> {
             if (disposed) return;
-            adsbGroup.setVisible(visible);
-            if (visible) {
+            boolean effective = visible && mapVisible;
+            adsbGroup.setVisible(effective);
+            if (effective) {
                 rebuildAdsbLayer();
             } else {
                 adsbGroup.clearItems();
@@ -209,8 +237,9 @@ public final class HkDroneMapController {
         this.showRfz = visible;
         mainHandler.post(() -> {
             if (disposed) return;
-            rfzGroup.setVisible(visible);
-            if (visible && rfzShapesByUid.isEmpty() && currentSnapshot != null) {
+            boolean effective = visible && mapVisible;
+            rfzGroup.setVisible(effective);
+            if (effective && rfzShapesByUid.isEmpty() && currentSnapshot != null) {
                 rebuildRfzLayer();
             }
         });
@@ -220,10 +249,11 @@ public final class HkDroneMapController {
         this.showHelipads = visible;
         mainHandler.post(() -> {
             if (disposed) return;
-            helipadGroup.setVisible(visible);
-            if (visible && currentSnapshot != null) {
+            boolean effective = visible && mapVisible;
+            helipadGroup.setVisible(effective);
+            if (effective && currentSnapshot != null) {
                 rebuildHelipadsLayer();
-            } else if (!visible) {
+            } else if (!effective) {
                 helipadGroup.clearItems();
             }
         });
@@ -233,12 +263,13 @@ public final class HkDroneMapController {
         this.showPowerGrid = visible;
         mainHandler.post(() -> {
             if (disposed) return;
-            if (visible && currentSnapshot != null) {
+            boolean effective = visible && mapVisible;
+            if (effective && currentSnapshot != null) {
                 if (powerLineGroup.getItemCount() == 0) {
                     rebuildPowerLinesLayer();
                 }
                 updatePowerGridVisibilityForZoom();
-            } else if (!visible) {
+            } else if (!effective) {
                 powerLineGroup.setVisible(false);
                 powerTowerGroup.setVisible(false);
                 powerTowerGroup.clearItems();
@@ -250,8 +281,9 @@ public final class HkDroneMapController {
         this.showParagliding = visible;
         mainHandler.post(() -> {
             if (disposed) return;
-            paraglidingGroup.setVisible(visible);
-            if (visible && paraglidingGroup.getItemCount() == 0 && currentSnapshot != null) {
+            boolean effective = visible && mapVisible;
+            paraglidingGroup.setVisible(effective);
+            if (effective && paraglidingGroup.getItemCount() == 0 && currentSnapshot != null) {
                 rebuildParaglidingLayer();
             }
         });
@@ -445,7 +477,7 @@ public final class HkDroneMapController {
     private void rebuildHelipadsLayer() {
         if (disposed || currentSnapshot == null) return;
         helipadGroup.clearItems();
-        if (!showHelipads) return;
+        if (!mapVisible || !showHelipads) return;
 
         double mpp = mapView.getMapResolution();
         if (mpp > HELIPAD_MAX_RESOLUTION_MPP) {
@@ -532,7 +564,7 @@ public final class HkDroneMapController {
 
     private void updatePowerGridVisibilityForZoom() {
         if (disposed) return;
-        boolean showDetail = showPowerGrid && mapView.getMapResolution() <= TOWER_MAX_RESOLUTION_MPP;
+        boolean showDetail = mapVisible && showPowerGrid && mapView.getMapResolution() <= TOWER_MAX_RESOLUTION_MPP;
         powerLineGroup.setVisible(showDetail);
         if (!showDetail) {
             powerTowerGroup.clearItems();
@@ -649,7 +681,7 @@ public final class HkDroneMapController {
     private void rebuildAdsbLayer() {
         if (disposed) return;
         adsbGroup.clearItems();
-        if (!showAdsb) return;
+        if (!mapVisible || !showAdsb) return;
 
         // Subtle label-free 30 nm coverage boundary around Hong Kong (22.3193 N, 114.1694 E)
         try {

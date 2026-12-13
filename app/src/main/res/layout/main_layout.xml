@@ -167,7 +167,7 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- 2. Sync Status + Refresh / HK Overview Bar -->
+            <!-- 2. Last Updated + Refresh & Map: ON Toggle (HK Weather style) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -185,7 +185,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="HK DRONE MAP · CAD / HKO"
+                        android:text="LAST UPDATED"
                         android:textColor="@color/hkdm_text_secondary"
                         android:textSize="9sp"
                         android:textStyle="bold" />
@@ -197,312 +197,172 @@
                         android:layout_marginTop="1dp"
                         android:text="Syncing CAD RFZ &amp; HKO..."
                         android:textColor="@color/hkdm_text_primary"
-                        android:textSize="11sp" />
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/sync_sub_text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="CAD eSUA · HKO · ADS-B"
+                        android:textColor="@color/hkdm_text_secondary"
+                        android:textSize="10sp" />
                 </LinearLayout>
 
                 <Button
                     android:id="@+id/btn_refresh"
                     android:layout_width="wrap_content"
                     android:layout_height="32dp"
-                    android:background="@drawable/bg_btn_primary"
+                    android:background="@drawable/bg_chip_active"
                     android:minWidth="0dp"
+                    android:minHeight="0dp"
                     android:paddingLeft="10dp"
                     android:paddingRight="10dp"
-                    android:text="Refresh"
+                    android:text="↻ Refresh"
                     android:textAllCaps="false"
                     android:textColor="@color/hkdm_text_primary"
-                    android:textSize="11sp" />
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btn_toggle_map"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/bg_chip_active"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:paddingLeft="8dp"
+                    android:paddingRight="8dp"
+                    android:text="Map: ON"
+                    android:textAllCaps="false"
+                    android:textColor="@color/hkdm_text_primary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- 3. Map Layer Toggles Card -->
+            <!-- 3. Map Layer Toggle Chips (HK Weather style compact grid) -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="4dp"
+                android:text="MAP LAYERS"
+                android:textColor="@color/hkdm_text_secondary"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btn_layer_rfz"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_chip_active"
+                    android:minHeight="0dp"
+                    android:text="RFZ + 2.5km"
+                    android:textAllCaps="false"
+                    android:textColor="@color/hkdm_text_primary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btn_layer_helipads"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="5dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_chip_active"
+                    android:minHeight="0dp"
+                    android:text="Helipads"
+                    android:textAllCaps="false"
+                    android:textColor="@color/hkdm_text_primary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btn_layer_power"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="5dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_chip_active"
+                    android:minHeight="0dp"
+                    android:text="Cables/Towers"
+                    android:textAllCaps="false"
+                    android:textColor="@color/hkdm_text_primary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btn_layer_paragliding"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_chip_active"
+                    android:minHeight="0dp"
+                    android:text="Paragliding"
+                    android:textAllCaps="false"
+                    android:textColor="@color/hkdm_text_primary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btn_layer_adsb"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="5dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_chip_active"
+                    android:minHeight="0dp"
+                    android:text="ADS-B (30nm)"
+                    android:textAllCaps="false"
+                    android:textColor="@color/hkdm_text_primary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Compact Layer Counts & ADS-B Key Card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
                 android:background="@drawable/bg_card"
                 android:orientation="vertical"
-                android:padding="10dp">
+                android:padding="8dp">
 
-                <LinearLayout
+                <TextView
+                    android:id="@+id/layers_summary_text"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:text="Loading RFZ, Helipads (&gt;z14), Cables &amp; Towers (&gt;z17), Paragliding..."
+                    android:textColor="@color/hkdm_text_secondary"
+                    android:textSize="10sp" />
 
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="MAP LAYERS"
-                        android:textColor="@color/hkdm_accent"
-                        android:textSize="10sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="6dp"
-                        android:text="All"
-                        android:textColor="@color/hkdm_text_secondary"
-                        android:textSize="10sp"
-                        android:textStyle="bold" />
-
-                    <Switch
-                        android:id="@+id/switch_all_layers"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checked="true" />
-                </LinearLayout>
-
-                <!-- Toggle 1: CAD RFZ + 2.5 km Prohibition Area -->
-                <LinearLayout
+                <TextView
+                    android:id="@+id/adsb_count_text"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <View
-                        android:layout_width="10dp"
-                        android:layout_height="10dp"
-                        android:layout_marginEnd="8dp"
-                        android:background="@color/hkdm_rfz_swatch" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="CAD RFZ &amp; Prohibition Area (2.5 km)"
-                            android:textColor="@color/hkdm_text_primary"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/rfz_count_text"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Daily CAD RFZ + 22.3133°N, 114.0433°E (2.5 km)"
-                            android:textColor="@color/hkdm_text_secondary"
-                            android:textSize="10sp" />
-                    </LinearLayout>
-
-                    <Switch
-                        android:id="@+id/switch_rfz"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checked="true" />
-                </LinearLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="8dp"
-                    android:layout_marginBottom="8dp"
-                    android:background="@color/hkdm_border" />
-
-                <!-- Toggle 2: HK Helipads (Helipads.kml) -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <View
-                        android:layout_width="10dp"
-                        android:layout_height="10dp"
-                        android:layout_marginEnd="8dp"
-                        android:background="@color/hkdm_heli_swatch" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="HK Helipads"
-                            android:textColor="@color/hkdm_text_primary"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/helipad_count_text"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Bundled Helipads.kml (zoom &gt; 14)"
-                            android:textColor="@color/hkdm_text_secondary"
-                            android:textSize="10sp" />
-                    </LinearLayout>
-
-                    <Switch
-                        android:id="@+id/switch_helipads"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checked="true" />
-                </LinearLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="8dp"
-                    android:layout_marginBottom="8dp"
-                    android:background="@color/hkdm_border" />
-
-                <!-- Toggle 3: Overhead Cables & Electrical Cable Towers -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <View
-                        android:layout_width="10dp"
-                        android:layout_height="10dp"
-                        android:layout_marginEnd="8dp"
-                        android:background="@color/hkdm_power_swatch" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Overhead Cables &amp; Cable Towers"
-                            android:textColor="@color/hkdm_text_primary"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/power_count_text"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="HK overhead cables &amp; towers (zoom &gt; 17)"
-                            android:textColor="@color/hkdm_text_secondary"
-                            android:textSize="10sp" />
-                    </LinearLayout>
-
-                    <Switch
-                        android:id="@+id/switch_power"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checked="true" />
-                </LinearLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="8dp"
-                    android:layout_marginBottom="8dp"
-                    android:background="@color/hkdm_border" />
-
-                <!-- Toggle 4: CAD Paragliding Areas -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <View
-                        android:layout_width="10dp"
-                        android:layout_height="10dp"
-                        android:layout_marginEnd="8dp"
-                        android:background="@color/hkdm_pg_swatch" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="CAD Paragliding Areas"
-                            android:textColor="@color/hkdm_text_primary"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/paragliding_count_text"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Official CAD eAIP ENR 5.5 boundaries"
-                            android:textColor="@color/hkdm_text_secondary"
-                            android:textSize="10sp" />
-                    </LinearLayout>
-
-                    <Switch
-                        android:id="@+id/switch_paragliding"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checked="true" />
-                </LinearLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="8dp"
-                    android:layout_marginBottom="8dp"
-                    android:background="@color/hkdm_border" />
-
-                <!-- Toggle 5: Live ADS-B Aircraft (30 nm HK via airplanes.live) -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <View
-                        android:layout_width="10dp"
-                        android:layout_height="10dp"
-                        android:layout_marginEnd="8dp"
-                        android:background="@color/hkdm_adsb_swatch" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Live ADS-B Traffic (30 nm HK)"
-                            android:textColor="@color/hkdm_text_primary"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/adsb_count_text"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="airplanes.live API · 30 nm radius · 10s refresh"
-                            android:textColor="@color/hkdm_text_secondary"
-                            android:textSize="10sp" />
-                    </LinearLayout>
-
-                    <Switch
-                        android:id="@+id/switch_adsb"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checked="true" />
-                </LinearLayout>
+                    android:layout_marginTop="3dp"
+                    android:text="Fetching live ADS-B (30 nm HK · 10s refresh)..."
+                    android:textColor="@color/hkdm_text_primary"
+                    android:textSize="10sp" />
 
                 <!-- Compact ADS-B Color Key -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="18dp"
                     android:layout_marginTop="4dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
@@ -573,7 +433,7 @@
                     <EditText
                         android:id="@+id/adsb_api_key_input"
                         android:layout_width="0dp"
-                        android:layout_height="32dp"
+                        android:layout_height="30dp"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_btn_neutral"
@@ -589,9 +449,10 @@
                     <Button
                         android:id="@+id/btn_save_adsb_key"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
-                        android:background="@drawable/bg_btn_primary"
+                        android:layout_height="30dp"
+                        android:background="@drawable/bg_chip_active"
                         android:minWidth="0dp"
+                        android:minHeight="0dp"
                         android:paddingLeft="8dp"
                         android:paddingRight="8dp"
                         android:text="Save"

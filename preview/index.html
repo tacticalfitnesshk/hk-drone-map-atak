@@ -91,96 +91,46 @@
           </div>
         </section>
 
-        <!-- 2. Sync Status Bar -->
+        <!-- 2. Last Updated + Refresh & Map: ON Bar (HK Weather style) -->
         <section class="card sync-card">
           <div class="sync-info">
-            <div class="section-label">HK DRONE MAP · CAD / HKO</div>
-            <div id="sync-status-text" class="sync-status">Syncing live CAD RFZ &amp; HKO...</div>
+            <div class="section-label">LAST UPDATED</div>
+            <div id="sync-status-text" class="sync-status">Syncing CAD RFZ &amp; HKO...</div>
+            <div id="sync-sub-text" class="toggle-sub">CAD eSUA · HKO · ADS-B</div>
           </div>
           <div class="sync-actions">
-            <button id="btn-refresh" class="btn primary">Refresh</button>
+            <button id="btn-refresh" class="chip-btn active">↻ Refresh</button>
+            <button id="btn-toggle-map" class="chip-btn active">Map: ON</button>
           </div>
         </section>
 
-        <!-- 3. Map Layer Toggles Card -->
-        <section class="card">
-          <div class="card-header-row">
-            <span class="section-label accent">MAP LAYERS</span>
-            <label class="all-layers-toggle">
-              <span>All</span>
-              <input id="toggle-all-layers" type="checkbox" checked />
-            </label>
+        <!-- 3. Map Layer Toggle Chips (HK Weather style) -->
+        <section class="layers-section">
+          <div class="section-label" style="margin-bottom:5px;">MAP LAYERS</div>
+          <div class="chip-grid-3">
+            <button id="btn-layer-rfz" class="chip-btn active">RFZ + 2.5km</button>
+            <button id="btn-layer-helipads" class="chip-btn active">Helipads</button>
+            <button id="btn-layer-power" class="chip-btn active">Cables/Towers</button>
+          </div>
+          <div class="chip-grid-2" style="margin-top:5px;">
+            <button id="btn-layer-paragliding" class="chip-btn active">Paragliding</button>
+            <button id="btn-layer-adsb" class="chip-btn active">ADS-B (30nm)</button>
           </div>
 
-          <!-- Toggle 1: RFZ + Prohibition 2.5km -->
-          <label class="toggle-row">
-            <span class="swatch rfz"></span>
-            <span class="toggle-meta">
-              <span class="toggle-title">CAD RFZ &amp; Prohibition Area (2.5 km)</span>
-              <span id="rfz-count-text" class="toggle-sub">Loading daily CAD RFZ + 22.3133°N, 114.0433°E (2.5 km)...</span>
-            </span>
-            <input id="toggle-rfz" type="checkbox" checked />
-          </label>
-
-          <div class="divider"></div>
-
-          <!-- Toggle 2: HK Helipads -->
-          <label class="toggle-row">
-            <span class="swatch heli"></span>
-            <span class="toggle-meta">
-              <span class="toggle-title">HK Helipads</span>
-              <span id="helipad-count-text" class="toggle-sub">Loading bundled Helipads.kml...</span>
-            </span>
-            <input id="toggle-helipads" type="checkbox" checked />
-          </label>
-
-          <div class="divider"></div>
-
-          <!-- Toggle 3: Overhead Cables & Electrical Cable Towers -->
-          <label class="toggle-row">
-            <span class="swatch power"></span>
-            <span class="toggle-meta">
-              <span class="toggle-title">Overhead Cables &amp; Cable Towers</span>
-              <span id="power-count-text" class="toggle-sub">Loading HK overhead power grid (zoom &gt; 17)...</span>
-            </span>
-            <input id="toggle-power" type="checkbox" checked />
-          </label>
-
-          <div class="divider"></div>
-
-          <!-- Toggle 4: CAD Paragliding Areas -->
-          <label class="toggle-row">
-            <span class="swatch pg"></span>
-            <span class="toggle-meta">
-              <span class="toggle-title">CAD Paragliding Areas</span>
-              <span id="paragliding-count-text" class="toggle-sub">Loading CAD CSDI WFS boundaries...</span>
-            </span>
-            <input id="toggle-paragliding" type="checkbox" checked />
-          </label>
-
-          <div class="divider"></div>
-
-          <!-- Toggle 5: Live ADS-B Aircraft (30 nm HK via airplanes.live) -->
-          <label class="toggle-row">
-            <span class="swatch adsb"></span>
-            <span class="toggle-meta">
-              <span class="toggle-title">Live ADS-B Traffic (30 nm HK)</span>
-              <span id="adsb-count-text" class="toggle-sub">Fetching live ADS-B (30 nm HK)...</span>
-            </span>
-            <input id="toggle-adsb" type="checkbox" checked />
-          </label>
-
-          <div class="adsb-legend">
-            <span><i class="dot" style="background:#a3e635"></i>&gt;3000ft</span>
-            <span><i class="dot" style="background:#f97316"></i>≤3000ft/Unk</span>
-            <span><i class="dot" style="background:#94a3b8"></i>Ground</span>
-            <span class="gfs-key"><i class="dot gfs"></i>HK GFS</span>
-          </div>
-
-          <div id="adsb-key-row" class="adsb-key-row">
-            <input id="adsb-api-key-input" class="search-input" type="password"
-                   placeholder="airplanes.live X-API-Key (optional)" />
-            <button id="btn-save-adsb-key" class="btn primary">Save</button>
+          <div class="card" style="margin-top:6px;">
+            <div id="layers-summary-text" class="toggle-sub">Loading RFZ, Helipads (&gt;z14), Cables &amp; Towers (&gt;z17), Paragliding...</div>
+            <div id="adsb-count-text" class="sync-status" style="margin-top:3px;">Fetching live ADS-B (30 nm HK · 10s refresh)...</div>
+            <div class="adsb-legend" style="margin-left:0;">
+              <span><i class="dot" style="background:#a3e635"></i>&gt;3000ft</span>
+              <span><i class="dot" style="background:#f97316"></i>≤3000ft/Unk</span>
+              <span><i class="dot" style="background:#94a3b8"></i>Ground</span>
+              <span class="gfs-key"><i class="dot gfs"></i>HK GFS</span>
+            </div>
+            <div id="adsb-key-row" class="adsb-key-row">
+              <input id="adsb-api-key-input" class="search-input" type="password"
+                     placeholder="airplanes.live X-API-Key (optional)" />
+              <button id="btn-save-adsb-key" class="chip-btn active">Save</button>
+            </div>
           </div>
         </section>
 
