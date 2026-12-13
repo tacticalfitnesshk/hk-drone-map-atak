@@ -163,22 +163,21 @@ html, body {
 }
 
 .daylight-banner {
-  border-radius: 8px;
-  padding: 10px;
+  border-radius: 6px;
+  height: 36px;
+  padding: 0 11px;
   border: 1.5px solid var(--green-border);
   background: var(--green-bg);
   flex-shrink: 0;
-}
-.daylight-banner.yellow {
-  border-color: var(--yellow-border);
-  background: var(--yellow-bg);
-}
-
-.daylight-header {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
 }
+.daylight-banner.red {
+  border-color: #ef4444;
+  background: #450a0a;
+}
+
 .status-dot {
   width: 10px;
   height: 10px;
@@ -189,19 +188,22 @@ html, body {
   background: var(--green-border);
   box-shadow: 0 0 8px var(--green-border);
 }
-.status-dot.yellow {
-  background: var(--yellow-border);
-  box-shadow: 0 0 8px var(--yellow-border);
+.status-dot.red {
+  background: #ef4444;
+  box-shadow: 0 0 8px #ef4444;
 }
 
 .daylight-headline {
   flex: 1;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 800;
   color: var(--green-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.daylight-banner.yellow .daylight-headline {
-  color: var(--yellow-text);
+.daylight-banner.red .daylight-headline {
+  color: #fca5a5;
 }
 .daylight-clock {
   font-size: 11px;

@@ -45,34 +45,10 @@
 
     <!-- Right ATAK Side Pane Mirror -->
     <aside id="atak-pane">
-      <!-- 1. PINNED TOP BANNER: HKO Sunrise / Sunset Daylight Flight Status -->
+      <!-- 1. PINNED TOP BANNER: Minimalistic Daylight / Night Flying Hours (<10% pane height) -->
       <section id="daylight-banner" class="daylight-banner green">
-        <div class="daylight-header">
-          <span id="daylight-dot" class="status-dot green"></span>
-          <span id="daylight-headline" class="daylight-headline">GREENLIGHT · DAYLIGHT FLYING HOURS</span>
-          <span id="daylight-clock" class="daylight-clock">--:-- HKT</span>
-        </div>
-        <div id="daylight-sun-times" class="daylight-sun-times">
-          HKO Sunrise --:-- · Sunset --:-- · Window --:-- – --:-- HKT
-        </div>
-        <div id="daylight-detail" class="daylight-detail">
-          Loading Hong Kong Observatory sunrise/sunset data...
-        </div>
-
-        <!-- Browser Preview Bonus: Time-of-Day Simulator -->
-        <div class="time-sim-box">
-          <div class="time-sim-row">
-            <label for="time-sim-slider">Time Simulator (Test Green/Yellow):</label>
-            <button id="btn-time-live" class="mini-btn active">Live HKT</button>
-          </div>
-          <input id="time-sim-slider" type="range" min="0" max="1439" value="600" />
-          <div class="time-sim-presets">
-            <button class="mini-btn preset-time" data-min="360">06:00 (Night)</button>
-            <button class="mini-btn preset-time" data-min="395">06:35 (Dawn OK)</button>
-            <button class="mini-btn preset-time" data-min="720">12:00 (Day)</button>
-            <button class="mini-btn preset-time" data-min="1110">18:30 (Night)</button>
-          </div>
-        </div>
+        <span id="daylight-dot" class="status-dot green"></span>
+        <span id="daylight-headline" class="daylight-headline">Daylight Flying Hours</span>
       </section>
 
       <div class="pane-scroll">

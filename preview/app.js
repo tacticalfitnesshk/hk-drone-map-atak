@@ -141,10 +141,10 @@
     return inside;
   }
 
-  // --- Daylight Banner (HKO SRS) ---
+  // --- Minimalistic Daylight / Night Flying Hours Banner (HKO SRS ±30m) ---
   function renderDaylightBanner() {
     const nowHkt = hktNowParts();
-    const curMin = state.simMinutes !== null ? state.simMinutes : nowHkt.minutes;
+    const curMin = nowHkt.minutes;
     const rise = state.srs.riseMin;
     const set = state.srs.setMin;
     const legalStart = Math.max(0, rise - 30);
@@ -153,42 +153,13 @@
     const banner = document.getElementById('daylight-banner');
     const dot = document.getElementById('daylight-dot');
     const headline = document.getElementById('daylight-headline');
-    const clock = document.getElementById('daylight-clock');
-    const sunTimes = document.getElementById('daylight-sun-times');
-    const detail = document.getElementById('daylight-detail');
 
     const isGreen = curMin >= legalStart && curMin <= legalEnd;
-    banner.classList.toggle('yellow', !isGreen);
+    banner.classList.toggle('red', !isGreen);
     banner.classList.toggle('green', isGreen);
-    dot.classList.toggle('yellow', !isGreen);
+    dot.classList.toggle('red', !isGreen);
     dot.classList.toggle('green', isGreen);
-
-    clock.textContent = `${fmtMin(curMin)} HKT${state.simMinutes !== null ? ' (SIM)' : ''}`;
-    sunTimes.textContent =
-      `HKO Sunrise ${fmtMin(rise)} · Sunset ${fmtMin(set)} · Window ${fmtMin(legalStart)}–${fmtMin(legalEnd)} HKT`;
-
-    if (isGreen) {
-      const inDawn = curMin < rise;
-      const inDusk = curMin > set;
-      const left = legalEnd - curMin;
-      headline.textContent =
-        inDawn || inDusk
-          ? 'GREENLIGHT · DAYLIGHT (30m TWILIGHT BUFFER)'
-          : 'GREENLIGHT · DAYLIGHT FLYING HOURS';
-      detail.textContent = inDawn
-        ? `Within 30m pre-sunrise legal window · Sunrise at ${fmtMin(rise)} · ${fmtDur(left)} remaining (${state.srs.source})`
-        : inDusk
-          ? `Within 30m post-sunset buffer · Legal daylight ends at ${fmtMin(legalEnd)} (${left}m left) (${state.srs.source})`
-          : `Daylight OK (Cap. 448G) · Sunset ${fmtMin(set)} · ${fmtDur(left)} remaining (${state.srs.source})`;
-    } else {
-      const until = curMin < legalStart ? legalStart - curMin : 1440 - curMin + legalStart;
-      const reason =
-        curMin < legalStart
-          ? `More than 30 min before sunrise (${fmtMin(rise)})`
-          : `More than 30 min after sunset (${fmtMin(set)})`;
-      headline.textContent = 'YELLOW WARNING · NIGHT / OUTSIDE DAYLIGHT';
-      detail.textContent = `${reason} · Outside Cap. 448G daylight · Next daylight in ${fmtDur(until)} (${fmtMin(legalStart)} HKT)`;
-    }
+    headline.textContent = isGreen ? 'Daylight Flying Hours' : 'Night Flying Hours';
   }
 
   // --- Styling & Geofence State ---
@@ -1148,31 +1119,6 @@
     if (state.selected && state.selected.geofenceable) {
       toggleGeofence(state.selected.uid);
     }
-  });
-
-  // Time Simulator Controls
-  const slider = document.getElementById('time-sim-slider');
-  const liveBtn = document.getElementById('btn-time-live');
-  slider.value = hktNowParts().minutes;
-  slider.addEventListener('input', () => {
-    state.simMinutes = parseInt(slider.value, 10);
-    liveBtn.classList.remove('active');
-    renderDaylightBanner();
-  });
-  liveBtn.addEventListener('click', () => {
-    state.simMinutes = null;
-    slider.value = hktNowParts().minutes;
-    liveBtn.classList.add('active');
-    renderDaylightBanner();
-  });
-  document.querySelectorAll('.preset-time').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const m = parseInt(btn.dataset.min, 10);
-      state.simMinutes = m;
-      slider.value = m;
-      liveBtn.classList.remove('active');
-      renderDaylightBanner();
-    });
   });
 
   // Map HUD updates

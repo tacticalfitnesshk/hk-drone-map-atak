@@ -6,65 +6,35 @@
     android:orientation="vertical"
     android:padding="10dp">
 
-    <!-- 1. PINNED TOP BANNER: HKO Sunrise / Sunset Daylight Flight Status -->
+    <!-- 1. PINNED TOP BANNER: Minimalistic Daylight / Night Flying Hours Alert (<10% pane height) -->
     <LinearLayout
         android:id="@+id/daylight_banner"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="34dp"
         android:background="@drawable/bg_daylight_green"
-        android:orientation="vertical"
-        android:padding="10dp">
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingLeft="10dp"
+        android:paddingRight="10dp">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <View
-                android:id="@+id/daylight_dot"
-                android:layout_width="10dp"
-                android:layout_height="10dp"
-                android:layout_marginEnd="7dp"
-                android:background="@color/hkdm_green_border" />
-
-            <TextView
-                android:id="@+id/daylight_headline"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="GREENLIGHT · DAYLIGHT FLYING"
-                android:textColor="@color/hkdm_green_text"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/daylight_clock"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="--:-- HKT"
-                android:textColor="@color/hkdm_text_primary"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-        </LinearLayout>
+        <View
+            android:id="@+id/daylight_dot"
+            android:layout_width="10dp"
+            android:layout_height="10dp"
+            android:layout_marginEnd="8dp"
+            android:background="@color/hkdm_green_border" />
 
         <TextView
-            android:id="@+id/daylight_sun_times"
-            android:layout_width="match_parent"
+            android:id="@+id/daylight_headline"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="HKO Sunrise --:--  ·  Sunset --:--  ·  Legal: --:-- – --:--"
-            android:textColor="@color/hkdm_text_primary"
-            android:textSize="11sp" />
-
-        <TextView
-            android:id="@+id/daylight_detail"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:text="Loading Hong Kong Observatory sunrise/sunset data..."
-            android:textColor="@color/hkdm_text_secondary"
-            android:textSize="10sp" />
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:text="Daylight Flying Hours"
+            android:textColor="@color/hkdm_green_text"
+            android:textSize="12sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <!-- Scrollable Control Body -->

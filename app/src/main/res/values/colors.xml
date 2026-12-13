@@ -20,6 +20,10 @@
     <color name="hkdm_yellow_border">#F59E0B</color>
     <color name="hkdm_yellow_text">#FBBF24</color>
 
+    <color name="hkdm_red_bg">#450A0A</color>
+    <color name="hkdm_red_border">#EF4444</color>
+    <color name="hkdm_red_text">#FCA5A5</color>
+
     <color name="hkdm_danger_bg">#3F0D12</color>
     <color name="hkdm_danger_border">#EF4444</color>
 

@@ -53,9 +53,6 @@ public final class HkDronePaneController {
     private final LinearLayout daylightBanner;
     private final View daylightDot;
     private final TextView daylightHeadline;
-    private final TextView daylightClock;
-    private final TextView daylightSunTimes;
-    private final TextView daylightDetail;
 
     private final TextView syncStatusText;
     private final TextView syncSubText;
@@ -111,9 +108,6 @@ public final class HkDronePaneController {
         daylightBanner = rootView.findViewById(R.id.daylight_banner);
         daylightDot = rootView.findViewById(R.id.daylight_dot);
         daylightHeadline = rootView.findViewById(R.id.daylight_headline);
-        daylightClock = rootView.findViewById(R.id.daylight_clock);
-        daylightSunTimes = rootView.findViewById(R.id.daylight_sun_times);
-        daylightDetail = rootView.findViewById(R.id.daylight_detail);
 
         syncStatusText = rootView.findViewById(R.id.sync_status_text);
         syncSubText = rootView.findViewById(R.id.sync_sub_text);
@@ -390,18 +384,12 @@ public final class HkDronePaneController {
         boolean isGreen = eval.state == DaylightStatus.LightState.GREEN_DAYLIGHT;
 
         daylightBanner.setBackgroundResource(
-                isGreen ? R.drawable.bg_daylight_green : R.drawable.bg_daylight_yellow);
+                isGreen ? R.drawable.bg_daylight_green : R.drawable.bg_daylight_red);
         daylightDot.setBackgroundColor(pluginContext.getResources().getColor(
-                isGreen ? R.color.hkdm_green_border : R.color.hkdm_yellow_border));
+                isGreen ? R.color.hkdm_green_border : R.color.hkdm_red_border));
         daylightHeadline.setTextColor(pluginContext.getResources().getColor(
-                isGreen ? R.color.hkdm_green_text : R.color.hkdm_yellow_text));
-
-        daylightHeadline.setText(eval.headline);
-        daylightClock.setText(eval.currentHktTime);
-        daylightSunTimes.setText(String.format(Locale.US,
-                "HKO Sunrise %s · Sunset %s · Window %s",
-                status.getSunriseText(), status.getSunsetText(), eval.legalWindowText));
-        daylightDetail.setText(eval.detail + " (" + status.sourceLabel + ")");
+                isGreen ? R.color.hkdm_green_text : R.color.hkdm_red_text));
+        daylightHeadline.setText(isGreen ? "Daylight Flying Hours" : "Night Flying Hours");
     }
 
     public void selectFeature(String kind, String uid, boolean zoomToFeature) {
